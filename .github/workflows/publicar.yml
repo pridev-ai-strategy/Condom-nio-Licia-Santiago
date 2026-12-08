@@ -28,7 +28,7 @@ jobs:
           RESERVAS_TOKEN: ${{ secrets.RESERVAS_TOKEN }}
         run: |
           mkdir -p _site
-          cp -r index.html data.json docs _site/ 2>/dev/null || true
+          for f in index.html data.json docs atas; do if [ -e "$f" ]; then cp -r "$f" _site/; fi; done
           if [ -n "$RESERVAS_TOKEN" ]; then
             python3 - <<'PY'
           import os
