@@ -130,6 +130,13 @@ const DEF_CONFIG = {
   linkGrupoReservas: ""
 };
 
+/* AGENDA COMPARTILHADA: as reservas ficam no repositório separado abaixo (arquivo reservas.json).
+   A chave é colocada automaticamente na hora de publicar (GitHub Actions, segredo RESERVAS_TOKEN).
+   Sem chave, o site volta ao modo antigo (reservas do data.json, editadas pelo síndico). */
+const REPO_RESERVAS = "pridev-ai-strategy/condominio-reservas";
+const ARQ_RESERVAS = "reservas.json";
+const TOKEN_RESERVAS = "__RESERVAS_TOKEN__";
+
 /* RESERVAS (ainda não há nenhuma).
    Para adicionar, copie uma linha no formato abaixo, sem o "//" no início:
    Espaços aceitos: "Salão de Festas", "Quiosque maior", "Quiosque menor", "Outro"
@@ -220,7 +227,8 @@ const D = {
   horarios: DEF_HORARIOS.slice(),
   regras: DEF_REGRAS.slice(),
   sugestoes: DEF_SUGESTOES.slice(),
-  docs: DEF_DOCS.slice()
+  docs: DEF_DOCS.slice(),
+  historico: []
 };
 let CONFIG=D.config,RESERVAS=D.reservas,CONTATOS=D.contatos,HORARIOS=D.horarios,REGRAS=D.regras,SUGESTOES=D.sugestoes,DOCS=D.docs;
 function aplicar(){CONFIG=D.config;RESERVAS=D.reservas;CONTATOS=D.contatos;HORARIOS=D.horarios;REGRAS=D.regras;SUGESTOES=D.sugestoes;DOCS=D.docs}
@@ -275,6 +283,11 @@ const st={ano:hoje.getFullYear(),mes:hoje.getMonth(),filtro:"Todos",dia:null};
 let statusAgenda="";
 let locais=[];try{locais=JSON.parse(localStorage.getItem("reservasLocais")||"[]")}catch(e){}
 function salvarLocais(){try{localStorage.setItem("reservasLocais",JSON.stringify(locais))}catch(e){}}
+let canceladasLocais=[];try{canceladasLocais=JSON.parse(localStorage.getItem("reservasCanceladasLocais")||"[]")}catch(e){}
+function salvarCanceladasLocais(){try{localStorage.setItem("reservasCanceladasLocais",JSON.stringify(canceladasLocais))}catch(e){}}
+/* data e hora de agora no formato "2026-12-08 09:15" */
+function agoraTxt(){const n=new Date();return key(n.getFullYear(),n.getMonth(),n.getDate())+" "+pad(n.getHours())+":"+pad(n.getMinutes())}
+function brDataHora(s){if(!s)return"";const p=String(s).split(" ");return br(p[0])+(p[1]?" às "+p[1]:"")}
 let confirmacao=null,lastRoute=null;
 /* reservas registradas (arquivo/planilha) + as salvas neste celular */
 function todas(){
@@ -336,9 +349,45 @@ function diaTodo(r){return r.inicio==="00:00"&&r.fim==="23:59"}
 function itemRes(r){
   return '<div class="res-item"><b>'+esc(r.espaco)+'</b>'+br(r.data)+' · '+(diaTodo(r)?'Dia inteiro':esc(r.inicio)+' às '+esc(r.fim))+
    (r.quem?'<br><span class="muted">'+esc(r.quem)+'</span>':'')+(r.obs?'<br><span class="muted">'+esc(r.obs)+'</span>':'')+
-   (r.local?'<div class="muted" style="margin-top:4px">Salva neste celular. Lembre de compartilhar no grupo.</div><button class="chip" style="margin-top:8px" onclick="removerLocal('+r.id+')">Cancelar esta reserva</button>':'')+'</div>';
+   (r.local?'<div class="muted" style="margin-top:4px">Salva neste celular. Lembre de compartilhar no grupo.</div><button class="chip" style="margin-top:8px" onclick="removerLocal('+r.id+')">Cancelar esta reserva</button>':
+    r.online?'<button class="chip" style="margin-top:8px" onclick="cancelarOnline('+r.id+')">Cancelar esta reserva</button>':
+    (r.data>=key(hoje.getFullYear(),hoje.getMonth(),hoje.getDate())?'<a class="chip" style="margin-top:8px;display:inline-block;text-decoration:none" target="_blank" href="'+esc(waLink("Olá, síndico! Preciso cancelar a reserva: "+r.espaco+", dia "+br(r.data)+(diaTodo(r)?" (dia inteiro)":", das "+r.inicio+" às "+r.fim)+(r.quem?" – "+r.quem:"")+".",CONFIG.whatsappSindico))+'">Pedir cancelamento ao síndico</a>':''))+'</div>';
 }
-function removerLocal(id){if(!confirm("Cancelar esta reserva?"))return;locais=locais.filter(r=>r.id!==id);salvarLocais();confirmacao=null;render()}
+function itemCancelada(r){
+  return '<div class="res-item" style="opacity:.75"><b style="text-decoration:line-through">'+esc(r.espaco)+'</b>'+br(r.data)+' · '+(diaTodo(r)?'Dia inteiro':esc(r.inicio)+' às '+esc(r.fim))+
+   (r.quem?'<br><span class="muted">'+esc(r.quem)+'</span>':'')+
+   '<br><span class="muted">Cancelada em '+esc(brDataHora(r.canceladaEm))+(r.canceladaPor?' por '+esc(r.canceladaPor):'')+(r.motivo?' · Motivo: '+esc(r.motivo):'')+(r.local?' · neste celular':'')+'</span></div>';
+}
+function historicoTodo(){return (D.historico||[]).concat(canceladasLocais.map(c=>Object.assign({local:true},c)))}
+async function cancelarOnline(id){
+  const r=RESERVAS.find(x=>x.id===id);if(!r)return;
+  const quem=prompt("Cancelar a reserva: "+r.espaco+", "+br(r.data)+(r.quem?" ("+r.quem+")":"")+".\nEla sai da agenda e fica guardada no histórico.\n\nSeu nome ou número da casa:","");
+  if(quem===null)return;
+  if(!quem.trim()){alert("Informe seu nome ou casa para cancelar.");return}
+  const motivo=prompt("Motivo do cancelamento (opcional):","");
+  if(motivo===null)return;
+  try{
+    const res=await gravar(d=>{
+      const k=d.reservas.findIndex(x=>x.id===id);if(k<0)return{erro:"ja"};
+      const c=d.reservas.splice(k,1)[0];
+      d.historico.push(Object.assign(c,{canceladaEm:agoraTxt(),canceladaPor:quem.trim().slice(0,80),motivo:motivo.trim().slice(0,200)}));
+    },"Cancelamento: "+r.espaco+" "+r.data);
+    if(res.erro){await carregarOnline();render();alert("Esta reserva já tinha sido cancelada.");return}
+  }catch(e){alert("Não foi possível cancelar agora. Verifique a internet e tente de novo.");return}
+  const p=r.data.split("-");st.ano=+p[0];st.mes=+p[1]-1;
+  confirmacao={titulo:"Reserva cancelada",intro:"A reserva saiu da agenda de todos e ficou guardada no histórico. Envie a mensagem abaixo no grupo <b>"+esc(CONFIG.nomeGrupoReservas)+"</b> para avisar os vizinhos.",
+    texto:"*Cancelamento de reserva:* "+r.espaco+", dia "+br(r.data)+(diaTodo(r)?" (dia inteiro)":", das "+r.inicio+" às "+r.fim)+(r.quem?" ("+r.quem+")":"")+(motivo.trim()?" – "+motivo.trim():"")+"\n\n"+msgMes(st.ano,st.mes).split("\n\n").slice(1).join("\n\n")};
+  render();window.scrollTo(0,0);
+}
+function removerLocal(id){
+  const r=locais.find(x=>x.id===id);if(!r||!confirm("Cancelar esta reserva? Ela sai da agenda e fica guardada no histórico."))return;
+  locais=locais.filter(x=>x.id!==id);salvarLocais();
+  const c=Object.assign({},r,{canceladaEm:agoraTxt()});delete c.local;canceladasLocais.push(c);salvarCanceladasLocais();
+  const p=r.data.split("-");
+  confirmacao={titulo:"Reserva cancelada",intro:"A reserva saiu da agenda e ficou guardada no histórico. Envie a mensagem abaixo no grupo <b>"+esc(CONFIG.nomeGrupoReservas)+"</b> para avisar os vizinhos.",
+    texto:"*Cancelamento de reserva:* "+r.espaco+", dia "+br(r.data)+(diaTodo(r)?" (dia inteiro)":", das "+r.inicio+" às "+r.fim)+" ("+r.quem+")\n\n"+msgMes(+p[0],+p[1]-1).split("\n\n").slice(1).join("\n\n")};
+  render();window.scrollTo(0,0);
+}
 function msgMes(ano,mes,nova){
   const pre=ano+"-"+pad(mes+1);
   const l=todas().filter(r=>r.data.indexOf(pre)===0).sort((a,b)=>(a.data+a.inicio).localeCompare(b.data+b.inicio));
@@ -349,8 +398,8 @@ function msgMes(ano,mes,nova){
 }
 function cardConfirmacao(){
   if(!confirmacao)return"";
-  return '<div class="card conf"><div class="cardhead">'+chipic("ok",true)+'<h3>Reserva salva!</h3></div>'+
-  '<p style="margin:0 0 8px">Falta só um passo: envie a mensagem abaixo no grupo <b>'+esc(CONFIG.nomeGrupoReservas)+'</b> para avisar os vizinhos. Compartilhar é sua responsabilidade. A mensagem já leva a agenda do mês.</p>'+
+  return '<div class="card conf"><div class="cardhead">'+chipic("ok",true)+'<h3>'+esc(confirmacao.titulo||"Reserva salva!")+'</h3></div>'+
+  '<p style="margin:0 0 8px">'+(confirmacao.intro||'Falta só um passo: envie a mensagem abaixo no grupo <b>'+esc(CONFIG.nomeGrupoReservas)+'</b> para avisar os vizinhos. Compartilhar é sua responsabilidade. A mensagem já leva a agenda do mês.')+'</p>'+
   '<div class="msgbox">'+esc(confirmacao.texto)+'</div>'+
   '<div class="row"><button class="btn zap" onclick="enviarConf()">'+ic("enviar",18)+'Enviar no grupo</button><button class="btn sec" onclick="copiarConf()">'+ic("copiar",18)+'Copiar mensagem</button></div>'+
   (CONFIG.linkGrupoReservas?'<div class="row"><a class="btn sec" target="_blank" href="'+esc(CONFIG.linkGrupoReservas)+'">Abrir o grupo no WhatsApp</a></div>':'')+
@@ -378,16 +427,16 @@ function vAgenda(){
   const itens=lista.length?lista.map(itemRes).join(""):
     aviso("ok",st.dia?"Nenhuma reserva neste dia.":"Nenhuma reserva neste mês.");
   const chips=["Todos"].concat(ESPACOS).map(f=>'<button class="chip '+(st.filtro===f?"on":"")+'" onclick="setFiltro(\''+f+'\')">'+f+'</button>').join("");
-  return cardConfirmacao()+aviso("info","As reservas são feitas <b>somente pelo grupo de WhatsApp</b>. Sem limite por morador e sem taxa. Piscina, parquinho e academia <b>não</b> têm reserva.").replace('class="aviso info"','class="aviso info" style="margin:0 0 14px"')+
+  return cardConfirmacao()+aviso("info",(online?"Qualquer morador pode reservar e cancelar aqui; depois avise no grupo de WhatsApp. Reservas canceladas ficam no histórico.":"As reservas são feitas <b>somente pelo grupo de WhatsApp</b>.")+" Sem limite por morador e sem taxa. Piscina, parquinho e academia <b>não</b> têm reserva.").replace('class="aviso info"','class="aviso info" style="margin:0 0 14px"')+
   '<div class="chips">'+chips+'</div>'+
   '<div class="nav"><button onclick="mudarMes(-1)" aria-label="Mês anterior">'+ic("prev",22)+'</button>'+
   '<select id="selMes" onchange="setMesAno()">'+MESES.map((m,i)=>'<option value="'+i+'"'+(i===st.mes?" selected":"")+'>'+m+'</option>').join("")+'</select>'+
   '<select id="selAno" onchange="setMesAno()">'+anos.map(a=>'<option'+(a===st.ano?" selected":"")+'>'+a+'</option>').join("")+'</select>'+
   '<button onclick="mudarMes(1)" aria-label="Próximo mês">'+ic("prox",22)+'</button></div>'+
   '<div class="cal">'+cells+'</div>'+
-  '<h3 class="sec" id="listaRes">'+titLista+'</h3>'+itens+
+  '<h3 class="sec" id="listaRes">'+titLista+'</h3>'+itens+blocoHistorico(prefixo)+
   (statusAgenda?'<p class="muted">'+esc(statusAgenda)+'</p>':'')+
-  '<div class="card" style="margin-top:18px"><div class="cardhead">'+chipic("agenda",true)+'<h3>Quero reservar</h3></div><p class="muted" style="margin:0">Preencha e toque em <b>Salvar reserva</b>: ela aparece no calendário e você recebe a mensagem pronta para enviar no grupo.</p>'+
+  '<div class="card" style="margin-top:18px"><div class="cardhead">'+chipic("agenda",true)+'<h3>Quero reservar</h3></div><p class="muted" style="margin:0">Preencha e toque em <b>Salvar reserva</b>: ela aparece no calendário'+(online?' de todos os moradores':'')+' e você recebe a mensagem pronta para enviar no grupo.</p>'+
   '<label>O que você quer reservar?</label><select id="rs_esp" onchange="checaReserva()">'+ESPACOS.map(e=>'<option>'+e+'</option>').join("")+'</select>'+
   '<label>Dia</label><input type="date" id="rs_data" min="'+key(hoje.getFullYear(),hoje.getMonth(),hoje.getDate())+'" onchange="checaReserva()">'+
   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label>Início</label><input type="time" id="rs_ini" onchange="checaReserva()"></div><div><label>Término</label><input type="time" id="rs_fim" onchange="checaReserva()"></div></div>'+
@@ -395,6 +444,25 @@ function vAgenda(){
   '<label>Observação (opcional)</label><input id="rs_obs" placeholder="Ex.: aniversário, cerca de 30 pessoas">'+
   '<div id="rs_aviso"></div>'+
   '<div class="row"><button class="btn full" style="width:100%" onclick="salvarReserva()">'+ic("ok",18)+'Salvar reserva</button></div></div>';
+}
+function blocoHistorico(prefixo){
+  const h=historicoTodo().filter(r=>(st.filtro==="Todos"||r.espaco===st.filtro)&&(st.dia?r.data===st.dia:r.data.indexOf(prefixo)===0))
+    .sort((a,b)=>(a.data+a.inicio).localeCompare(b.data+b.inicio));
+  if(!h.length)return"";
+  return '<details class="tema" style="margin-top:12px"><summary>'+chipic("docs",true)+'Histórico: reservas canceladas ('+h.length+')</summary><div class="corpo">'+h.map(itemCancelada).join("")+'</div></details>';
+}
+async function salvarOnline(nova){
+  delete nova.local;nova.id=Date.now()*1000+Math.floor(Math.random()*1000);nova.criadaEm=agoraTxt();
+  try{
+    const res=await gravar(d=>{
+      if(nova.espaco!=="Outro"&&d.reservas.some(r=>r.espaco===nova.espaco&&r.data===nova.data&&nova.inicio<r.fim&&r.inicio<nova.fim))return{erro:"conflito"};
+      d.reservas.push(Object.assign({},nova,{quem:nova.quem.slice(0,80),obs:nova.obs.slice(0,200)}));
+    },"Nova reserva: "+nova.espaco+" "+nova.data);
+    if(res.erro){render();alert("Alguém acabou de reservar este espaço nesse horário. Escolha outro horário.");return}
+  }catch(e){alert("Não foi possível salvar agora. Verifique a internet e tente de novo.");return}
+  const p=nova.data.split("-");st.ano=+p[0];st.mes=+p[1]-1;st.dia=nova.data;st.filtro="Todos";
+  confirmacao={titulo:"Reserva salva!",intro:"A reserva já aparece na agenda de todos. Envie a mensagem abaixo no grupo <b>"+esc(CONFIG.nomeGrupoReservas)+"</b> para avisar os vizinhos.",texto:msgMes(st.ano,st.mes,nova)};
+  render();window.scrollTo(0,0);
 }
 function dadosReserva(){return{esp:$("rs_esp").value,data:$("rs_data").value,ini:$("rs_ini").value,fim:$("rs_fim").value,quem:$("rs_quem").value.trim(),obs:$("rs_obs").value.trim()}}
 function checaReserva(){
@@ -417,6 +485,7 @@ function salvarReserva(){
     if(c.length){alert(diaTodo(c[0])?"Esse espaço já está reservado o dia inteiro. Escolha outro dia.":"Esse espaço já está reservado nesse dia entre "+c[0].inicio+" e "+c[0].fim+". Escolha outro horário.");return}
   }
   const nova={data:d.data,inicio:d.ini,fim:d.fim,espaco:d.esp,quem:d.quem,obs:d.obs,local:true,id:Date.now()};
+  if(online){salvarOnline(nova);return}
   locais.push(nova);salvarLocais();
   const p=d.data.split("-");st.ano=+p[0];st.mes=+p[1]-1;st.dia=d.data;st.filtro="Todos";
   confirmacao={texto:msgMes(st.ano,st.mes,nova)};
@@ -689,18 +758,40 @@ function secReservas(){return secao("Reservas registradas ("+D.reservas.length+"
    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div>'+fld("Início","reservas."+i+".inicio",r.inicio,{type:"time"})+'</div><div>'+fld("Término","reservas."+i+".fim",r.fim,{type:"time"})+'</div></div>'+
    fld("Quem reservou","reservas."+i+".quem",r.quem,{ph:"Maria – Casa 12"})+
    fld("Observação (opcional)","reservas."+i+".obs",r.obs)+
-   btnDel("reservas",i,"Remover esta reserva")+'</div>').join(""):'<p class="muted">Nenhuma reserva cadastrada.</p>')+
+   '<div class="row"><button class="mini" onclick="admCancelar('+i+')">Cancelar esta reserva (vai para o histórico)</button></div></div>').join(""):'<p class="muted">Nenhuma reserva cadastrada.</p>')+
   btnAdd("reservas","reservas","Adicionar reserva"))}
+function admCancelar(i){
+  const r=D.reservas[i];if(!r)return;
+  const motivo=prompt("Cancelar a reserva de "+(r.quem||r.espaco)+" ("+(r.data?br(r.data):"sem data")+")?\nEla sai da agenda e fica guardada no histórico.\n\nMotivo (opcional):","");
+  if(motivo===null)return;
+  D.historico=D.historico||[];
+  D.historico.push(Object.assign({},r,{canceladaEm:agoraTxt(),motivo:motivo.trim()}));
+  D.reservas.splice(i,1);adm.sujo=true;admSt("Reserva cancelada. Toque em Salvar alterações para valer para todos.");admRender();
+}
+function admRestaurar(i){
+  const r=Object.assign({},D.historico[i]);if(!r)return;
+  if(!confirm("Voltar esta reserva para a agenda?"))return;
+  delete r.canceladaEm;delete r.motivo;D.reservas.push(r);D.historico.splice(i,1);
+  adm.sujo=true;admSt("Reserva restaurada. Toque em Salvar alterações para valer para todos.");admRender();
+}
+function secHistorico(){const h=D.historico||[];return secao("Histórico de reservas canceladas ("+h.length+")","docs",
+  '<p class="muted" style="margin:0 0 4px">Reservas canceladas ficam guardadas aqui e aparecem na agenda, em "Histórico", para todos os moradores.</p>'+
+  (h.length?h.map((r,i)=>({r:r,i:i})).sort((a,b)=>(b.r.canceladaEm||"").localeCompare(a.r.canceladaEm||"")).map(o=>{const r=o.r,i=o.i;return '<div class="subcard"><p style="margin:10px 0 4px"><b>'+esc(r.espaco)+'</b> · '+(r.data?br(r.data):"sem data")+' · '+(diaTodo(r)?'Dia inteiro':esc(r.inicio)+' às '+esc(r.fim))+(r.quem?'<br>'+esc(r.quem):'')+'</p>'+
+   '<div class="muted">Cancelada em '+esc(brDataHora(r.canceladaEm))+'</div>'+
+   fld("Motivo do cancelamento","historico."+i+".motivo",r.motivo||"")+
+   '<div class="row"><button class="btn sec" onclick="admRestaurar('+i+')">Voltar para a agenda</button>'+
+   '<button class="mini" onclick="admDel(\'historico\','+i+')">Apagar do histórico</button></div></div>'}).join(""):'<p class="muted">Nenhuma reserva cancelada.</p>'))}
 
 /* ----- salvar e anexar ----- */
 async function salvarTudo(){
   if(adm.ocupado)return;
-  const inv=D.reservas.find(r=>!r.data||!r.inicio||!r.fim);
+  const inv=!online&&D.reservas.find(r=>!r.data||!r.inicio||!r.fim);
   if(inv){admSt("Há uma reserva sem dia ou horário. Complete ou remova antes de salvar.");return}
   adm.ocupado=true;admSt("Salvando…");
   const n=new Date();D.config.atualizadoEm=MESES[n.getMonth()].toLowerCase()+" de "+n.getFullYear();
   try{
-    await ghPut("data.json",b64txt(JSON.stringify(D,null,2)),"Atualização pelo painel do síndico");
+    const salvar=online?Object.assign({},D,{reservas:D_ARQ.reservas,historico:D_ARQ.historico}):D;
+    await ghPut("data.json",b64txt(JSON.stringify(salvar,null,2)),"Atualização pelo painel do síndico");
     adm.sujo=false;admSt("Salvo! Aparece para todos os moradores em 1 a 2 minutos.");
   }catch(e){admSt(erroGh(e))}
   adm.ocupado=false;
@@ -747,22 +838,68 @@ function vAdminLogin(){
 function vAdmin(){
   if(!tok)return vAdminLogin();
   return aviso("info","Altere os campos e toque em <b>Salvar alterações</b>. As mudanças aparecem para todos os moradores em cerca de 1 a 2 minutos.").replace('class="aviso info"','class="aviso info" style="margin:0 0 14px"')+
-   secGeral()+secContatos()+secHorarios()+secRegras()+secDocs()+secReservas()+
+   secGeral()+secContatos()+secHorarios()+secRegras()+secDocs()+(online?secao("Reservas","agenda",'<p class="muted" style="margin:0">As reservas agora ficam na agenda online. Qualquer morador (e você) reserva e cancela direto na tela <a href="#/agenda">Agenda e reservas</a>, e os cancelamentos ficam no histórico.</p>'):secReservas()+secHistorico())+
    secao("Trocar a senha","user",'<label>Nova senha (mínimo 6 caracteres)</label><input id="adm_np1" type="password" autocomplete="new-password"><label>Repita a nova senha</label><input id="adm_np2" type="password" autocomplete="new-password"><div id="adm_npmsg"></div><div class="row"><button class="btn sec" onclick="trocarSenha()">Trocar senha</button></div>')+
    '<div class="row"><button class="btn sec" onclick="sairAdmin()">Sair da área do síndico</button></div>'+
    '<div class="admbar"><div class="st" id="adm_st">'+esc(adm.msg||"Altere o que precisar e salve.")+'</div><button class="btn" onclick="salvarTudo()">'+ic("ok",18)+'Salvar alterações</button></div>';
 }
 
 /* ---------- Início do portal ---------- */
+let online=false;
+const D_ARQ={reservas:[],historico:[]}; /* o que está em data.json, preservado ao salvar pelo painel */
+const temChave=()=>TOKEN_RESERVAS&&TOKEN_RESERVAS.indexOf("__")!==0;
+const URL_RES=()=>"https://api.github.com/repos/"+REPO_RESERVAS+"/contents/"+ARQ_RESERVAS;
+const b64dec=b=>decodeURIComponent(escape(atob(String(b).replace(/\s/g,""))));
+const b64enc=t=>btoa(unescape(encodeURIComponent(t)));
+async function lerArquivo(){
+  const r=await fetch(URL_RES()+"?ref=main&t="+Date.now(),{headers:{Authorization:"Bearer "+TOKEN_RESERVAS,Accept:"application/vnd.github+json"},cache:"no-store"});
+  if(!r.ok)throw new Error("Erro "+r.status);
+  const j=await r.json();const d=JSON.parse(b64dec(j.content)||"{}");
+  return{sha:j.sha,dados:{reservas:Array.isArray(d.reservas)?d.reservas:[],historico:Array.isArray(d.historico)?d.historico:[]}};
+}
+/* apaga reservas e cancelamentos de meses que já acabaram */
+function limparAntigas(d){
+  const ini=key(hoje.getFullYear(),hoje.getMonth(),1);
+  const a=d.reservas.length+d.historico.length;
+  d.reservas=d.reservas.filter(r=>r.data>=ini);d.historico=d.historico.filter(r=>r.data>=ini);
+  return a!==d.reservas.length+d.historico.length;
+}
+/* lê o arquivo mais recente, aplica a mudança e grava; tenta de novo se outra pessoa gravou ao mesmo tempo */
+async function gravar(mudar,msg){
+  for(let t=0;t<4;t++){
+    const a=await lerArquivo();
+    const res=mudar(a.dados);if(res&&res.erro)return res;
+    limparAntigas(a.dados);
+    const r=await fetch(URL_RES(),{method:"PUT",headers:{Authorization:"Bearer "+TOKEN_RESERVAS,Accept:"application/vnd.github+json","Content-Type":"application/json"},
+      body:JSON.stringify({message:msg,content:b64enc(JSON.stringify(a.dados,null,2)),sha:a.sha,branch:"main"})});
+    if(r.ok){usarDados(a.dados);return res||{}}
+    if(r.status!==409&&r.status!==422)throw new Error("Erro "+r.status);
+    await new Promise(ok=>setTimeout(ok,400+Math.random()*600));
+  }
+  throw new Error("Muitas alterações ao mesmo tempo");
+}
+function usarDados(d){
+  const conv=r=>Object.assign({},r,{online:true});
+  D.reservas=d.reservas.map(conv);D.historico=d.historico.map(conv);aplicar();online=true;
+}
+async function carregarOnline(){
+  if(!temChave())return;
+  try{
+    const a=await lerArquivo();usarDados(a.dados);statusAgenda="";
+    if(limparAntigas(JSON.parse(JSON.stringify(a.dados))))gravar(()=>{},"Limpeza automática de reservas antigas").catch(()=>{});
+  }catch(e){statusAgenda="Não foi possível carregar a agenda agora. Mostrando a última versão salva.";}
+}
 async function carregarDados(){
   try{
     const r=await fetch("data.json?v="+Date.now(),{cache:"no-store"});
     if(!r.ok)throw 0;
     const j=await r.json();
     D.config=Object.assign({},DEF_CONFIG,j.config||{});
-    ["reservas","contatos","horarios","regras","sugestoes","docs"].forEach(k=>{if(Array.isArray(j[k]))D[k]=j[k]});
+    ["reservas","contatos","horarios","regras","sugestoes","docs","historico"].forEach(k=>{if(Array.isArray(j[k]))D[k]=j[k]});
+    D_ARQ.reservas=D.reservas;D_ARQ.historico=D.historico;
     aplicar();
   }catch(e){}
+  await carregarOnline();
 }
 $("app").innerHTML='<div class="hero" style="padding-top:70px"><p>Carregando…</p></div>';
 let tardio=false;
