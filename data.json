@@ -389,5 +389,17 @@
       "desc": "Documento completo do condomínio.",
       "link": "docs/mxe0418y-Regimento-Interno..docx.pdf"
     }
+  ],
+  "senhas": [
+    {
+      "nome": "Wi-Fi do Salão de Festas",
+      "senha": "19193984",
+      "obs": ""
+    },
+    {
+      "nome": "Porta Chaves",
+      "senha": "0800",
+      "obs": ""
+    }
   ]
 }
