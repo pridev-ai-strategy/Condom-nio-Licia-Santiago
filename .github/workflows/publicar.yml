@@ -21,7 +21,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v5
       - name: Colocar a chave da agenda no site
         env:
           RESERVAS_TOKEN: ${{ secrets.RESERVAS_TOKEN }}
@@ -39,7 +40,7 @@ jobs:
           else
             echo "::warning::Segredo RESERVAS_TOKEN não configurado: a agenda fica no modo do síndico."
           fi
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
       - id: deploy
