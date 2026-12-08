@@ -235,6 +235,7 @@ const D = {
   sugestoes: DEF_SUGESTOES.slice(),
   docs: DEF_DOCS.slice(),
   senhas: DEF_SENHAS.slice(),
+  atas: [],
   historico: []
 };
 let CONFIG=D.config,RESERVAS=D.reservas,CONTATOS=D.contatos,HORARIOS=D.horarios,REGRAS=D.regras,SUGESTOES=D.sugestoes,DOCS=D.docs,SENHAS=D.senhas;
@@ -274,6 +275,7 @@ const IC={
  no:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>',
  predio:'<path d="M4 21V10l6-4 6 4v11"/><path d="M16 21V8l4-2v15M2 21h20M8 14h2M8 17h2"/>',
+ ata:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.5h6v3H9zM8.5 11h7M8.5 15h7M8.5 18.5h4"/>',
  chave:'<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 9.3-9.3M17 6l3 3M14.5 8.5l2.5 2.5"/>',
  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  voltar:'<path d="m15 18-6-6 6-6"/>',
@@ -316,10 +318,10 @@ function waLink(text,num){return "https://wa.me/"+(num?numWa(num):"")+"?text="+e
 const aviso=(tipo,txt)=>'<div class="aviso '+tipo+'">'+ic(tipo==="info"?"info":tipo,20)+'<div>'+txt+'</div></div>';
 
 /* ---------- Navegação ---------- */
-const TITULOS={"":"Início",agenda:"Agenda e reservas",contatos:"Horários e contatos",regras:"Regras de convivência",buscar:"Buscar uma dúvida",agora:"Posso agora?",docs:"Documentos e administração",senhas:"Senhas",admin:"Área do síndico"};
+const TITULOS={"":"Início",agenda:"Agenda e reservas",contatos:"Horários e contatos",regras:"Regras de convivência",buscar:"Buscar uma dúvida",agora:"Posso agora?",docs:"Documentos e administração",senhas:"Senhas",atas:"Atas de reuniões",admin:"Área do síndico"};
 function render(){
   const r=(location.hash||"#/").replace(/^#\/?/,"");
-  const view={"":vHome,agenda:vAgenda,contatos:vContatos,regras:vRegras,buscar:vBuscar,agora:vAgora,docs:vDocs,senhas:vSenhas,admin:vAdmin}[r]||vHome;
+  const view={"":vHome,agenda:vAgenda,contatos:vContatos,regras:vRegras,buscar:vBuscar,agora:vAgora,docs:vDocs,senhas:vSenhas,atas:vAtas,admin:vAdmin}[r]||vHome;
   const home=r===""||!TITULOS.hasOwnProperty(r);
   $("app").innerHTML=
    '<header class="top">'+(home?'<span class="logo">'+ic("predio",34)+'</span><span class="vdiv"></span>':'<a class="voltar" href="#/" aria-label="Voltar ao início">'+ic("voltar",22)+'</a>')+
@@ -346,6 +348,7 @@ function vHome(){
   tile("agora","agora","Posso agora?","Barulho, lixo, piscina")+
   tile("docs","docs","Documentos e síndico","Cartilha e contato")+
   tile("senhas","chave","Senhas","Wi-Fi e porta chaves")+
+  tile("atas","ata","Atas","Reuniões por ano")+
   '</div>';
 }
 
@@ -597,6 +600,24 @@ function vDocs(){
   '<a class="btn sec" target="_blank" href="'+waLink("Olá, síndico! Gostaria de ser adicionado(a) ao grupo de reservas.",CONFIG.whatsappSindico)+'">Entrar no grupo de reservas</a></div></div>';
 }
 
+/* ---------- Atas de reuniões ---------- */
+function atasOrdenadas(){return (D.atas||[]).map((a,i)=>({a:a,i:i})).sort((x,y)=>(y.a.data||"").localeCompare(x.a.data||"")||y.i-x.i)}
+function botoesAta(a){
+  const arq=(a.arquivos||[]).map(safeUrl).filter(Boolean);
+  if(!arq.length)return '<span class="muted">Arquivo ainda não enviado.</span>';
+  return arq.map((l,j)=>'<a class="btn'+(j?' sec':'')+'" target="_blank" rel="noopener" href="'+esc(l)+'">'+(arq.length>1?'Página '+(j+1):'Abrir ata')+'</a>').join("");
+}
+function vAtas(){
+  const lista=atasOrdenadas();
+  if(!lista.length)return '<div class="card"><div class="cardhead">'+chipic("ata",true)+'<h3>Nenhuma ata publicada ainda</h3></div><div class="muted">Quando o síndico publicar as atas das reuniões, elas aparecem aqui.</div></div>';
+  let html='<p class="muted" style="margin:0 0 10px">Atas das reuniões do condomínio, das mais novas para as mais antigas. Toque para abrir.</p>',ano=null;
+  lista.forEach(o=>{const a=o.a,y=a.data?a.data.slice(0,4):"Sem data";
+    if(y!==ano){ano=y;html+='<h3 style="margin:18px 0 8px">'+esc(y)+'</h3>'}
+    html+='<div class="card"><div class="cardhead">'+chipic("ata",true)+'<h3>'+esc(a.titulo||"Ata de reunião")+'</h3></div>'+
+      (a.data?'<div class="muted">Reunião de '+esc(br(a.data))+'</div>':'')+'<div class="row">'+botoesAta(a)+'</div></div>'});
+  return html;
+}
+
 /* =====================================================================
    PAINEL DO SÍNDICO  (edição protegida por uma chave do GitHub)
    Quem não tem a chave não consegue salvar nada: o GitHub recusa.
@@ -696,7 +717,7 @@ function sairAdmin(){
 window.addEventListener("beforeunload",e=>{if(adm.sujo){e.preventDefault();e.returnValue=""}});
 
 /* ----- edição dos dados ----- */
-const ICONES={agenda:"Calendário",lixo:"Lixo",reciclar:"Reciclagem",som:"Silêncio / som",obra:"Obra / ferramenta",piscina:"Piscina",limpeza:"Limpeza",mudanca:"Mudança / caixa",taxa:"Taxa / cartão",seg:"Segurança",festa:"Festa",pet:"Animais",vizinho:"Vizinhança",regras:"Livro",docs:"Documento",contatos:"Telefone",user:"Pessoa",chave:"Chave"};
+const ICONES={agenda:"Calendário",lixo:"Lixo",reciclar:"Reciclagem",som:"Silêncio / som",obra:"Obra / ferramenta",piscina:"Piscina",limpeza:"Limpeza",mudanca:"Mudança / caixa",taxa:"Taxa / cartão",seg:"Segurança",festa:"Festa",pet:"Animais",vizinho:"Vizinhança",regras:"Livro",docs:"Documento",ata:"Ata",contatos:"Telefone",user:"Pessoa",chave:"Chave"};
 const ICON_OPTS=Object.keys(ICONES).map(k=>[k,ICONES[k]]);
 const NOVO={
   contatos:()=>({nome:"",funcao:"",tel:"",obs:""}),
@@ -779,6 +800,17 @@ function secDocs(){return secao("Documentos (cartilha, regulamento…)","docs",
    fld("Endereço do documento (preenche sozinho ao anexar; ou cole um link do Drive)","docs."+i+".link",d.link,{ph:"https://..."})+
    btnDel("docs",i,"Remover este documento")+'</div>').join("")+
   btnAdd("docs","docs","Adicionar documento"))}
+function secAtas(){const l=atasOrdenadas();return secao("Atas de reuniões ("+l.length+")","ata",
+  '<p class="muted" style="margin:0 0 8px">Só quem entra aqui pode enviar atas. Qualquer pessoa vê as atas no botão <b>Atas</b> da tela inicial, organizadas por ano.</p>'+
+  '<label>Enviar atas (pode escolher várias de uma vez: PDF ou fotos, até 20 MB cada)</label><input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,image/*" onchange="admAtasNovas(this)">'+
+  '<div class="muted" id="up_atas" style="margin-top:6px">Cada arquivo vira uma ata. Depois confira o nome e a data de cada uma.</div>'+
+  l.map(o=>{const a=o.a,i=o.i;return '<div class="subcard">'+
+   fld("Nome da ata","atas."+i+".titulo",a.titulo,{ph:"Ex.: Assembleia geral ordinária"})+
+   fld("Data da reunião","atas."+i+".data",a.data,{type:"date"})+
+   '<div class="muted" style="margin-top:8px">'+((a.arquivos||[]).length?(a.arquivos||[]).map((f,j)=>'<div style="margin:4px 0"><a target="_blank" rel="noopener" href="'+esc(safeUrl(f))+'">'+((a.arquivos.length>1)?'Página '+(j+1):'Ver arquivo')+'</a> · <a href="javascript:admAtaTirarArq('+i+','+j+')">tirar</a></div>').join(""):"Nenhum arquivo.")+'</div>'+
+   '<label>Adicionar páginas a esta ata (fotos ou PDF)</label><input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,image/*" onchange="admAtaPaginas('+i+',this)">'+
+   '<div class="muted" id="up_ata_'+i+'" style="margin-top:6px"></div>'+
+   btnDel("atas",i,"Remover esta ata")+'</div>'}).join(""))}
 function secReservas(){return secao("Reservas registradas ("+D.reservas.length+")","agenda",
   '<p class="muted" style="margin:0 0 4px">Quando um morador avisar a reserva no grupo, registre aqui para a reserva aparecer na agenda de todos.</p>'+
   (D.reservas.length?D.reservas.map((r,i)=>'<div class="subcard">'+
@@ -841,6 +873,64 @@ async function admUpload(i,inp){
   }catch(e){st.textContent=erroGh(e)}
 }
 
+/* ----- atas: envio de arquivos ----- */
+function nomeSeguro(n){return n.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"")||"arquivo"}
+function lerB64(blob){return new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=er;r.readAsDataURL(blob)})}
+/* fotos grandes são reduzidas (até 2200 px, JPEG) para o site não ficar pesado */
+async function prepArquivo(f){
+  let blob=f,nome=nomeSeguro(f.name);
+  if(/^image\/(jpeg|png|webp)$/.test(f.type)&&f.size>1.5*1024*1024){
+    try{
+      const img=await new Promise((ok,er)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=er;im.src=u});
+      const k=Math.min(1,2200/Math.max(img.width,img.height)),c=document.createElement("canvas");
+      c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+      const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",0.85));
+      if(b&&b.size<f.size){blob=b;nome=nome.replace(/\.[^.]+$/,"")+".jpg"}
+    }catch(e){}
+  }
+  if(blob.size>20*1024*1024)throw new Error("grande");
+  return {nome:nome,b64:await lerB64(blob)};
+}
+async function enviarAta(f){
+  const a=await prepArquivo(f);
+  const caminho="atas/"+Date.now().toString(36)+"-"+a.nome;
+  await ghPut(caminho,a.b64,"Nova ata: "+a.nome);
+  return caminho;
+}
+function dataDoNome(n){
+  let m=n.match(/(19|20)(\d\d)[-_. ](\d\d)[-_. ](\d\d)/);if(m)return m[1]+m[2]+"-"+m[3]+"-"+m[4];
+  m=n.match(/(\d\d)[-_. ](\d\d)[-_. ]((19|20)\d\d)/);if(m&&+m[2]<=12&&+m[1]<=31)return m[3]+"-"+m[2]+"-"+m[1];
+  return "";
+}
+function tituloDoNome(n){return n.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").replace(/\s+/g," ").trim()||"Ata de reunião"}
+function msgErroArq(e){return String(e&&e.message)==="grande"?"Arquivo grande demais (máximo 20 MB).":erroGh(e)}
+async function admAtasNovas(inp){
+  const fs=[].slice.call(inp.files||[]);if(!fs.length||adm.ocupado)return;
+  const st=$("up_atas");let ok=0,falhas=[];
+  D.atas=D.atas||[];
+  for(let k=0;k<fs.length;k++){
+    st.textContent="Enviando "+(k+1)+" de "+fs.length+": "+fs[k].name+"…";
+    try{const c=await enviarAta(fs[k]);D.atas.push({titulo:tituloDoNome(fs[k].name),data:dataDoNome(fs[k].name),arquivos:[c]});ok++}
+    catch(e){falhas.push(fs[k].name+" ("+msgErroArq(e)+")")}
+  }
+  if(ok){adm.sujo=true;await salvarTudo()}
+  admRender();
+  admSt((ok?ok+" ata(s) enviada(s). Confira o nome e a data de cada uma e toque em Salvar alterações. ":"")+(falhas.length?"Não enviei: "+falhas.join("; "):""));
+}
+async function admAtaPaginas(i,inp){
+  const fs=[].slice.call(inp.files||[]);if(!fs.length||adm.ocupado)return;
+  const st=$("up_ata_"+i),a=D.atas[i];a.arquivos=a.arquivos||[];let ok=0,falhas=[];
+  for(let k=0;k<fs.length;k++){
+    st.textContent="Enviando "+(k+1)+" de "+fs.length+"…";
+    try{a.arquivos.push(await enviarAta(fs[k]));ok++}catch(e){falhas.push(fs[k].name+" ("+msgErroArq(e)+")")}
+  }
+  if(ok){adm.sujo=true;await salvarTudo()}
+  admRender();
+  if(falhas.length)admSt("Não enviei: "+falhas.join("; "));
+}
+function admAtaTirarArq(i,j){if(!confirm("Tirar este arquivo da ata?"))return;D.atas[i].arquivos.splice(j,1);adm.sujo=true;admSt("Há alterações não salvas.");admRender()}
+
 /* ----- telas do painel ----- */
 function vAdminLogin(){
   if(acesso===undefined){carregarAcesso();return '<div class="hero"><p>Carregando…</p></div>'}
@@ -867,7 +957,7 @@ function vAdminLogin(){
 function vAdmin(){
   if(!tok)return vAdminLogin();
   return aviso("info","Altere os campos e toque em <b>Salvar alterações</b>. As mudanças aparecem para todos os moradores em cerca de 1 a 2 minutos.").replace('class="aviso info"','class="aviso info" style="margin:0 0 14px"')+
-   secGeral()+secContatos()+secHorarios()+secRegras()+secDocs()+secSenhas()+(online?secao("Reservas","agenda",'<p class="muted" style="margin:0">As reservas agora ficam na agenda online. Qualquer morador (e você) reserva e cancela direto na tela <a href="#/agenda">Agenda e reservas</a>, e os cancelamentos ficam no histórico.</p>'):secReservas()+secHistorico())+
+   secGeral()+secContatos()+secHorarios()+secRegras()+secDocs()+secAtas()+secSenhas()+(online?secao("Reservas","agenda",'<p class="muted" style="margin:0">As reservas agora ficam na agenda online. Qualquer morador (e você) reserva e cancela direto na tela <a href="#/agenda">Agenda e reservas</a>, e os cancelamentos ficam no histórico.</p>'):secReservas()+secHistorico())+
    secao("Trocar a senha","user",'<label>Nova senha (mínimo 6 caracteres)</label><input id="adm_np1" type="password" autocomplete="new-password"><label>Repita a nova senha</label><input id="adm_np2" type="password" autocomplete="new-password"><div id="adm_npmsg"></div><div class="row"><button class="btn sec" onclick="trocarSenha()">Trocar senha</button></div>')+
    '<div class="row"><button class="btn sec" onclick="sairAdmin()">Sair da área do síndico</button></div>'+
    '<div class="admbar"><div class="st" id="adm_st">'+esc(adm.msg||"Altere o que precisar e salve.")+'</div><button class="btn" onclick="salvarTudo()">'+ic("ok",18)+'Salvar alterações</button></div>';
@@ -924,7 +1014,7 @@ async function carregarDados(){
     if(!r.ok)throw 0;
     const j=await r.json();
     D.config=Object.assign({},DEF_CONFIG,j.config||{});
-    ["reservas","contatos","horarios","regras","sugestoes","docs","senhas","historico"].forEach(k=>{if(Array.isArray(j[k]))D[k]=j[k]});
+    ["reservas","contatos","horarios","regras","sugestoes","docs","senhas","atas","historico"].forEach(k=>{if(Array.isArray(j[k]))D[k]=j[k]});
     D_ARQ.reservas=D.reservas;D_ARQ.historico=D.historico;
     aplicar();
   }catch(e){}
