@@ -130,10 +130,12 @@ const DEF_CONFIG = {
   linkGrupoReservas: ""
 };
 
-/* AGENDA ONLINE: endereço da Data API do Neon (termina em /rest/v1).
-   Com ele preenchido, qualquer morador reserva e cancela direto pelo site,
-   e os cancelamentos ficam guardados no histórico. Vazio = modo antigo (data.json). */
-const API_RESERVAS = "";
+/* AGENDA COMPARTILHADA: as reservas ficam no repositório separado abaixo (arquivo reservas.json).
+   A chave é colocada automaticamente na hora de publicar (GitHub Actions, segredo RESERVAS_TOKEN).
+   Sem chave, o site volta ao modo antigo (reservas do data.json, editadas pelo síndico). */
+const REPO_RESERVAS = "pridev-ai-strategy/condominio-reservas";
+const ARQ_RESERVAS = "reservas.json";
+const TOKEN_RESERVAS = "__RESERVAS_TOKEN__";
 
 /* RESERVAS (ainda não há nenhuma).
    Para adicionar, copie uma linha no formato abaixo, sem o "//" no início:
@@ -365,10 +367,13 @@ async function cancelarOnline(id){
   const motivo=prompt("Motivo do cancelamento (opcional):","");
   if(motivo===null)return;
   try{
-    const ok=await api("/rpc/cancelar_reserva",{method:"POST",body:{p_id:id,p_quem:quem.trim(),p_motivo:motivo.trim()}});
-    if(ok===false){alert("Esta reserva já tinha sido cancelada.");}
+    const res=await gravar(d=>{
+      const k=d.reservas.findIndex(x=>x.id===id);if(k<0)return{erro:"ja"};
+      const c=d.reservas.splice(k,1)[0];
+      d.historico.push(Object.assign(c,{canceladaEm:agoraTxt(),canceladaPor:quem.trim().slice(0,80),motivo:motivo.trim().slice(0,200)}));
+    },"Cancelamento: "+r.espaco+" "+r.data);
+    if(res.erro){await carregarOnline();render();alert("Esta reserva já tinha sido cancelada.");return}
   }catch(e){alert("Não foi possível cancelar agora. Verifique a internet e tente de novo.");return}
-  await carregarOnline();
   const p=r.data.split("-");st.ano=+p[0];st.mes=+p[1]-1;
   confirmacao={titulo:"Reserva cancelada",intro:"A reserva saiu da agenda de todos e ficou guardada no histórico. Envie a mensagem abaixo no grupo <b>"+esc(CONFIG.nomeGrupoReservas)+"</b> para avisar os vizinhos.",
     texto:"*Cancelamento de reserva:* "+r.espaco+", dia "+br(r.data)+(diaTodo(r)?" (dia inteiro)":", das "+r.inicio+" às "+r.fim)+(r.quem?" ("+r.quem+")":"")+(motivo.trim()?" – "+motivo.trim():"")+"\n\n"+msgMes(st.ano,st.mes).split("\n\n").slice(1).join("\n\n")};
@@ -447,15 +452,14 @@ function blocoHistorico(prefixo){
   return '<details class="tema" style="margin-top:12px"><summary>'+chipic("docs",true)+'Histórico: reservas canceladas ('+h.length+')</summary><div class="corpo">'+h.map(itemCancelada).join("")+'</div></details>';
 }
 async function salvarOnline(nova){
+  delete nova.local;nova.id=Date.now()*1000+Math.floor(Math.random()*1000);nova.criadaEm=agoraTxt();
   try{
-    await api("/reservas",{method:"POST",headers:{"Prefer":"return=minimal"},body:{data:nova.data,inicio:nova.inicio,fim:nova.fim,espaco:nova.espaco,quem:nova.quem,obs:nova.obs}});
-  }catch(e){
-    if(/reservado|conflito/i.test(e.message)){await carregarOnline();render();alert("Alguém acabou de reservar este espaço nesse horário. Escolha outro horário.");}
-    else alert("Não foi possível salvar agora. Verifique a internet e tente de novo.");
-    return;
-  }
-  await carregarOnline();
-  delete nova.local;
+    const res=await gravar(d=>{
+      if(nova.espaco!=="Outro"&&d.reservas.some(r=>r.espaco===nova.espaco&&r.data===nova.data&&nova.inicio<r.fim&&r.inicio<nova.fim))return{erro:"conflito"};
+      d.reservas.push(Object.assign({},nova,{quem:nova.quem.slice(0,80),obs:nova.obs.slice(0,200)}));
+    },"Nova reserva: "+nova.espaco+" "+nova.data);
+    if(res.erro){render();alert("Alguém acabou de reservar este espaço nesse horário. Escolha outro horário.");return}
+  }catch(e){alert("Não foi possível salvar agora. Verifique a internet e tente de novo.");return}
   const p=nova.data.split("-");st.ano=+p[0];st.mes=+p[1]-1;st.dia=nova.data;st.filtro="Todos";
   confirmacao={titulo:"Reserva salva!",intro:"A reserva já aparece na agenda de todos. Envie a mensagem abaixo no grupo <b>"+esc(CONFIG.nomeGrupoReservas)+"</b> para avisar os vizinhos.",texto:msgMes(st.ano,st.mes,nova)};
   render();window.scrollTo(0,0);
@@ -843,25 +847,47 @@ function vAdmin(){
 /* ---------- Início do portal ---------- */
 let online=false;
 const D_ARQ={reservas:[],historico:[]}; /* o que está em data.json, preservado ao salvar pelo painel */
-async function api(caminho,opt){
-  opt=opt||{};
-  const r=await fetch(API_RESERVAS+caminho,{method:opt.method||"GET",headers:Object.assign({"Content-Type":"application/json","Accept":"application/json"},opt.headers||{}),body:opt.body?JSON.stringify(opt.body):undefined,cache:"no-store"});
-  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
-  if(!r.ok){const e=new Error((j&&j.message)||("Erro "+r.status));e.status=r.status;throw e}
-  return j;
+const temChave=()=>TOKEN_RESERVAS&&TOKEN_RESERVAS.indexOf("__")!==0;
+const URL_RES=()=>"https://api.github.com/repos/"+REPO_RESERVAS+"/contents/"+ARQ_RESERVAS;
+const b64dec=b=>decodeURIComponent(escape(atob(String(b).replace(/\s/g,""))));
+const b64enc=t=>btoa(unescape(encodeURIComponent(t)));
+async function lerArquivo(){
+  const r=await fetch(URL_RES()+"?ref=main&t="+Date.now(),{headers:{Authorization:"Bearer "+TOKEN_RESERVAS,Accept:"application/vnd.github+json"},cache:"no-store"});
+  if(!r.ok)throw new Error("Erro "+r.status);
+  const j=await r.json();const d=JSON.parse(b64dec(j.content)||"{}");
+  return{sha:j.sha,dados:{reservas:Array.isArray(d.reservas)?d.reservas:[],historico:Array.isArray(d.historico)?d.historico:[]}};
 }
-const hm=t=>String(t||"").slice(0,5);
+/* apaga reservas e cancelamentos de meses que já acabaram */
+function limparAntigas(d){
+  const ini=key(hoje.getFullYear(),hoje.getMonth(),1);
+  const a=d.reservas.length+d.historico.length;
+  d.reservas=d.reservas.filter(r=>r.data>=ini);d.historico=d.historico.filter(r=>r.data>=ini);
+  return a!==d.reservas.length+d.historico.length;
+}
+/* lê o arquivo mais recente, aplica a mudança e grava; tenta de novo se outra pessoa gravou ao mesmo tempo */
+async function gravar(mudar,msg){
+  for(let t=0;t<4;t++){
+    const a=await lerArquivo();
+    const res=mudar(a.dados);if(res&&res.erro)return res;
+    limparAntigas(a.dados);
+    const r=await fetch(URL_RES(),{method:"PUT",headers:{Authorization:"Bearer "+TOKEN_RESERVAS,Accept:"application/vnd.github+json","Content-Type":"application/json"},
+      body:JSON.stringify({message:msg,content:b64enc(JSON.stringify(a.dados,null,2)),sha:a.sha,branch:"main"})});
+    if(r.ok){usarDados(a.dados);return res||{}}
+    if(r.status!==409&&r.status!==422)throw new Error("Erro "+r.status);
+    await new Promise(ok=>setTimeout(ok,400+Math.random()*600));
+  }
+  throw new Error("Muitas alterações ao mesmo tempo");
+}
+function usarDados(d){
+  const conv=r=>Object.assign({},r,{online:true});
+  D.reservas=d.reservas.map(conv);D.historico=d.historico.map(conv);aplicar();online=true;
+}
 async function carregarOnline(){
-  if(!API_RESERVAS)return;
+  if(!temChave())return;
   try{
-    const l=await api("/reservas?select=*&order=data.asc,inicio.asc");
-    const conv=r=>({id:r.id,online:true,data:r.data,inicio:hm(r.inicio),fim:hm(r.fim),espaco:r.espaco,quem:r.quem,obs:r.obs||"",
-      canceladaEm:r.cancelada_em?(function(d){return key(d.getFullYear(),d.getMonth(),d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())})(new Date(r.cancelada_em)):"",
-      canceladaPor:r.cancelada_por||"",motivo:r.motivo||""});
-    D.reservas=l.filter(r=>r.status==="ativa").map(conv);
-    D.historico=l.filter(r=>r.status==="cancelada").map(conv);
-    aplicar();online=true;statusAgenda="";
-  }catch(e){statusAgenda="Não foi possível carregar a agenda online agora. Mostrando a última versão salva.";}
+    const a=await lerArquivo();usarDados(a.dados);statusAgenda="";
+    if(limparAntigas(JSON.parse(JSON.stringify(a.dados))))gravar(()=>{},"Limpeza automática de reservas antigas").catch(()=>{});
+  }catch(e){statusAgenda="Não foi possível carregar a agenda agora. Mostrando a última versão salva.";}
 }
 async function carregarDados(){
   try{
