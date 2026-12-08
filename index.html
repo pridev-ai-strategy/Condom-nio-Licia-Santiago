@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Condomínio Lícia M. Santiago</title>
+<style>
+:root{--verde:#1d5fd1;--verde2:#5b93ee;--tint:#e8f0fd;--fundo:#f3f6fb;--card:#fff;--texto:#14213d;--suave:#5b6b82;--borda:#e1e8f2;--ok:#166534;--okbg:#e3f4e8;--av:#8a5a00;--avbg:#fbf0d4;--no:#9f1c1c;--nobg:#fbe4e4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+.ic{flex:none;vertical-align:middle}
+header.top{background:#fff;color:var(--texto);padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;box-shadow:0 1px 0 var(--borda),0 4px 16px rgba(20,33,61,.04)}
+header.top a.voltar{color:var(--verde);text-decoration:none;width:38px;height:38px;border-radius:11px;background:var(--tint);display:flex;align-items:center;justify-content:center}
+header.top h1{font-size:18px;margin:0;font-weight:650;letter-spacing:-.1px;line-height:1.2}
+header.top .sub{font-size:11.5px;color:var(--suave);font-weight:500;display:block;letter-spacing:.4px;text-transform:uppercase}
+header.top .logo{color:var(--verde);display:flex}
+header.top .vdiv{width:1px;height:34px;background:var(--borda)}
+main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+.hero{text-align:center;padding:10px 0 2px}
+.hero h2{margin:0;font-size:26px;font-weight:700;letter-spacing:-.3px}
+.hero h2::after{content:"";display:block;width:44px;height:3px;background:var(--verde);border-radius:3px;margin:10px auto 0}
+.hero p{margin:12px 0 0;color:var(--suave);font-size:15px}
+.busca{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--borda);border-radius:14px;padding:0 14px;margin:18px 0 18px;box-shadow:0 2px 10px rgba(20,33,61,.05)}
+.busca .ic{color:var(--suave)}
+.busca input{border:0;border-radius:0;padding:15px 0;background:transparent;outline:none;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:520px){.grid{grid-template-columns:1fr 1fr}}
+.tile{display:flex;flex-direction:row;align-items:center;gap:14px;background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--texto);box-shadow:0 1px 2px rgba(20,33,61,.04),0 6px 16px rgba(20,33,61,.04)}
+.tile:active{background:#eef3fc}
+.tile .tx{flex:1;min-width:0}
+.tile .chev{color:#9aa8bd;display:flex}
+.tile .t{font-weight:650;font-size:16px;line-height:1.25}
+.tile .s{font-size:13.5px;color:var(--suave);margin-top:2px;line-height:1.3}
+.chipic{width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--verde);display:flex;align-items:center;justify-content:center;flex:none}
+.chipic.sm{width:36px;height:36px;border-radius:10px}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:16px;margin:0 0 12px}
+.card h3{margin:0 0 6px;font-size:16.5px;font-weight:600}
+.cardhead{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.cardhead h3{margin:0}
+.muted{color:var(--suave);font-size:14px}
+.fonte{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:12.5px;color:var(--verde);background:var(--tint);padding:3px 10px;border-radius:99px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--verde);color:#fff;border:0;border-radius:12px;padding:13px 16px;font-size:15.5px;font-weight:600;text-decoration:none;cursor:pointer;font-family:inherit}
+.btn.sec{background:var(--tint);color:var(--verde)}
+.btn.zap{background:#1b7f4b}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row .btn{flex:1;min-width:130px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #cdd6d3;border-radius:12px;background:#fff;color:var(--texto)}
+label{display:block;font-size:13.5px;font-weight:600;margin:12px 0 4px;color:#33464a}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid #cdd6d3;background:#fff;border-radius:99px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit;color:var(--texto)}
+.chip.on{background:var(--verde);color:#fff;border-color:var(--verde)}
+.nav{display:grid;grid-template-columns:48px 1fr 96px 48px;gap:8px;margin-bottom:12px}
+.nav button{border:1px solid #cdd6d3;background:#fff;border-radius:12px;cursor:pointer;color:var(--verde);display:flex;align-items:center;justify-content:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:12px;color:var(--suave);padding:4px 0;font-weight:600}
+.cal .d{aspect-ratio:1;border:1px solid var(--borda);background:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;cursor:pointer;font-family:inherit;color:var(--texto);padding:0}
+.cal .d.hoje{border-color:var(--verde);border-width:2px;font-weight:700}
+.cal .d.res{background:#fdf3d8}
+.cal .d.sel,.cal .d.res.sel{background:var(--verde);color:#fff}
+.cal .d i{width:5px;height:5px;border-radius:50%;background:#c98a00;margin-top:2px;display:block}
+.cal .d.sel i{background:#fff}
+.res-item{border-left:4px solid var(--verde2);background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;border-top:1px solid var(--borda);border-right:1px solid var(--borda);border-bottom:1px solid var(--borda)}
+.res-item b{display:block}
+.aviso{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:11px 12px;margin-top:10px;font-size:14.5px}
+.aviso .ic{margin-top:2px}
+.aviso.av{background:var(--avbg);color:#5f3d00}
+.aviso.ok{background:var(--okbg);color:#14532d}
+.aviso.no{background:var(--nobg);color:#7f1d1d}
+.aviso.info{background:var(--tint);color:#1b3a6b}
+details.tema{background:#fff;border:1px solid var(--borda);border-radius:16px;margin-bottom:10px;overflow:hidden}
+details.tema summary{padding:14px 16px;font-weight:600;cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center}
+details.tema summary::-webkit-details-marker{display:none}
+details.tema summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--suave);border-bottom:2px solid var(--suave);transform:rotate(-45deg);transition:transform .2s}
+details.tema[open] summary::after{transform:rotate(45deg)}
+details.tema .corpo{padding:0 16px 8px}
+.regra{border-top:1px solid var(--borda);padding:12px 0}
+.regra b{display:block;margin-bottom:2px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:13px;padding:4px 11px;border-radius:99px;margin-bottom:8px}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.badge.av{background:var(--avbg);color:var(--av)}
+.badge.no{background:var(--nobg);color:var(--no)}
+.agora{background:var(--verde);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center}
+.agora small{display:block;opacity:.75;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.agora b{font-size:19px;font-weight:600}
+.hrow{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--borda)}
+.hrow:first-child{border-top:0}
+.hrow b{display:block;font-size:15px}
+.hrow span{font-size:14px;color:var(--suave)}
+h3.sec{margin:20px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--suave);font-weight:650}
+.pend{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:650;color:var(--av);background:var(--avbg);padding:3px 10px;border-radius:99px}
+.card.conf{border-color:#b9cff7;background:#f4f8ff}
+.msgbox{white-space:pre-wrap;background:#fff;border:1px solid var(--borda);border-radius:12px;padding:12px;font-size:14px;line-height:1.45;max-height:260px;overflow:auto}
+.rodape{text-align:center;color:var(--suave);font-size:12.5px;margin-top:24px}
+textarea{resize:vertical;min-height:74px;line-height:1.4}
+input[type=file]{padding:10px;font-size:14px}
+.admlink{display:inline-flex;align-items:center;gap:6px;color:var(--suave);font-size:13px;text-decoration:none;margin-top:12px;padding:6px 10px}
+.subcard{background:#f7f9fd;border:1px solid var(--borda);border-radius:14px;padding:4px 14px 14px;margin:10px 0}
+.mini{border:1px solid #efc3c3;background:var(--nobg);color:var(--no);border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.row .mini{flex:none}
+.admbar{position:sticky;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--borda);padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;margin:18px -16px 0;box-shadow:0 -6px 18px rgba(20,33,61,.07)}
+.admbar .st{flex:1;font-size:13.5px;color:var(--suave);line-height:1.3}
+.admbar .btn{flex:none}
+.passos{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--texto)}
+.passos li{margin:6px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* =====================================================================
+   ÁREA DE EDIÇÃO  (o síndico só precisa mexer nesta parte)
+   Dica: mantenha as aspas e a vírgula no final de cada linha.
+   ===================================================================== */
+
+const DEF_CONFIG = {
+  nome: "Condomínio Lícia M. Santiago",
+  atualizadoEm: "novembro de 2026",
+
+  /* WhatsApp do síndico, com DDD. Exemplo: "71999999999". Se deixar vazio,
+     o botão abre o WhatsApp para a pessoa escolher o contato. */
+  whatsappSindico: "",
+
+
+  /* Nome do grupo de reservas (aparece nas instruções depois que o morador salva) e,
+     se quiser, o link de convite do grupo (WhatsApp → grupo → Convidar via link). */
+  nomeGrupoReservas: "Reservas - Quiosque",
+  linkGrupoReservas: ""
+};
+
+/* RESERVAS (ainda não há nenhuma).
+   Para adicionar, copie uma linha no formato abaixo, sem o "//" no início:
+   Espaços aceitos: "Salão de Festas", "Quiosque maior", "Quiosque menor", "Outro"
+   "quem" e "obs" são opcionais (deixe "" se não quiser mostrar). */
+const DEF_RESERVAS = [
+  // { data: "2026-11-21", inicio: "14:00", fim: "22:00", espaco: "Salão de Festas", quem: "", obs: "" },
+];
+
+/* CONTATOS ÚTEIS */
+const DEF_CONTATOS = [
+  { nome: "Raimundo", funcao: "Piscineiro", tel: "(71) 99628-5764", obs: "Limpeza da piscina às segundas-feiras e aos sábados." },
+  { nome: "Cabeça", funcao: "Serviço de limpeza", tel: "(71) 99694-5471", obs: "Trabalha às segundas, quartas e sextas, das 17h às 19h." },
+  { nome: "Toninho", funcao: "Eletricista", tel: "(71) 99634-5747", obs: "" }
+];
+
+/* HORÁRIOS (resumo rápido): [ícone, título, texto] */
+const DEF_HORARIOS = [
+  ["lixo", "Lixo comum", "Dias úteis até 14h · Sábados até 8h · Domingo: não"],
+  ["reciclar", "Coleta seletiva", "Dias úteis, nos horários regulares de coleta"],
+  ["som", "Silêncio", "Todos os dias, das 22h às 6h"],
+  ["obra", "Obras e barulhos moderados", "Dias úteis, das 8h às 18h"],
+  ["piscina", "Piscina", "Liberada aos sábados a partir das 10h (limpeza às segundas e sábados). Demais horários: quadro de avisos da piscina"],
+  ["limpeza", "Limpeza do condomínio", "Segunda, quarta e sexta, das 17h às 19h"],
+  ["mudanca", "Mudanças", "De preferência de segunda a sábado, pela manhã"],
+  ["taxa", "Taxa de condomínio", "Casas: R$ 200,00 · Casas em construção e terrenos: R$ 170,00 · Vence todo dia 05"]
+];
+
+/* REGRAS por assunto.  t = título · x = texto · f = fonte · p = palavras-chave da busca (sinônimos, sem acento) */
+const DEF_REGRAS = [
+  { tema:"Segurança e portões", icone:"seg", itens:[
+    { t:"Portões", x:"Mantenha os portões sempre fechados e travados ao entrar ou sair. Não bloqueie as passagens.", f:"Cartilha, p. 1, item 1", p:"portao portoes fechar trancar travar entrada saida cadeado" },
+    { t:"Visitas e entregadores", x:"Nunca abra para pessoas desconhecidas sem confirmação ou identificação. Entregadores e prestadores de serviço devem ser atendidos pelo próprio morador responsável.", f:"Cartilha, p. 1, item 1", p:"visita visitante estranho desconhecido entregador entrega delivery motoboy ifood pedido prestador" },
+    { t:"Obras e reformas: cadastro de prestadores", x:"Quem tem imóvel em reforma ou construção deve cadastrar antes os prestadores de serviço na administração, orientá-los sobre as regras internas e se responsabilizar pela circulação deles nas áreas comuns.", f:"Cartilha, p. 1, item 1", p:"obra obras reforma construcao pedreiro operario prestador cadastro cadastrar" }
+  ]},
+  { tema:"Áreas comuns e reservas", icone:"festa", itens:[
+    { t:"Como reservar salão de festas e quiosques", x:"A reserva é feita somente pelo grupo de WhatsApp de reservas. Não há limite de reservas por morador e não há cobrança de taxa. Quem não está no grupo deve chamar o síndico no privado para ser adicionado.", f:"Cartilha, p. 1, item 2", p:"reserva reservar festa salao quiosque churrasco aniversario evento grupo taxa valor pagar cobranca" },
+    { t:"Piscina, parquinho e academia", x:"O uso é coletivo. Não é permitido fazer reservas dessas áreas.", f:"Cartilha, p. 1, item 2", p:"piscina parquinho playground academia reserva reservar" },
+    { t:"Economia de energia", x:"Ao terminar de usar o salão ou o quiosque, apague as luzes e desligue freezers, caixas de som, bombas e ventiladores.", f:"Cartilha, p. 1, item 2", p:"luz lampada energia desligar freezer som caixa ventilador bomba" },
+    { t:"Cuidado com o patrimônio e objetos pessoais", x:"Zele pelos bens, móveis e áreas verdes: danos causados de propósito ou por imprudência são de responsabilidade do morador envolvido. Não deixe brinquedos, bicicletas, ferramentas ou outros objetos nas áreas de passagem ou convivência.", f:"Cartilha, p. 1, item 2", p:"dano estragar quebrar patrimonio brinquedo bicicleta bike ferramenta objeto jogado passagem" }
+  ]},
+  { tema:"Lixo e coleta seletiva", icone:"lixo", itens:[
+    { t:"Lixo comum e orgânico", x:"Pode ser colocado nos dias úteis até as 14h e aos sábados até as 8h, em sacos bem fechados. É proibido descartar à tarde, à noite e aos domingos.", f:"Cartilha, p. 2, item 3", p:"lixo organico comum saco horario domingo sabado colocar jogar descartar lixeira" },
+    { t:"Coleta seletiva (recicláveis)", x:"Somente materiais secos e limpos: plástico, papelão, garrafas PET e latas de alumínio. Não misture restos de comida ou resíduos orgânicos. Coleta em dias úteis, nos horários regulares.", f:"Cartilha, p. 2, item 3", p:"reciclavel reciclagem seletiva plastico papelao pet lata aluminio garrafa" },
+    { t:"Entulho e móveis usados", x:"É proibido descartar nas lixeiras comunitárias. Devem ser retirados por caçamba particular contratada pelo responsável.", f:"Cartilha, p. 2, item 3", p:"entulho movel moveis sofa colchao cacamba obra resto construcao geladeira" }
+  ]},
+  { tema:"Animais de estimação", icone:"pet", itens:[
+    { t:"Coleira", x:"Os animais devem circular sempre com guia/coleira e acompanhados por um responsável capaz de contê-los.", f:"Cartilha, p. 2, item 4", p:"pet animal cachorro cao gato coleira guia passear passeio" },
+    { t:"Fezes e urina", x:"Recolher as fezes é dever imediato do tutor: tenha sempre sacos plásticos. Evite que o animal urine em pilares, calçadas de grande circulação, portas, portões e móveis comuns. Se acontecer, lave com água e desinfetante.", f:"Cartilha, p. 2, item 4", p:"coco fezes xixi urina pet cachorro limpar saco recolher" },
+    { t:"Latidos e comportamento", x:"Cuide do bem-estar do pet para evitar latidos excessivos ou agressividade, garantindo a tranquilidade de todos.", f:"Cartilha, p. 2, item 4", p:"latido latir barulho cachorro agressivo agressividade pet" }
+  ]},
+  { tema:"Barulho e obras", icone:"som", itens:[
+    { t:"Dias úteis (horário comercial)", x:"Obras e barulhos moderados são permitidos das 8h às 18h, sempre com bom senso.", f:"Cartilha, p. 2, item 5", p:"obra obras reforma barulho som furadeira martelo horario dia util segunda sexta" },
+    { t:"Silêncio da noite", x:"Silêncio obrigatório todos os dias, das 22h às 6h, respeitando a Lei do Silêncio e o descanso dos vizinhos.", f:"Cartilha, p. 2, item 5", p:"silencio noite madrugada barulho 22h lei descanso dormir" },
+    { t:"Sábado à tarde e domingo", x:"São proibidas atividades com maquinário ou ruídos intensos. Sons altos em residências não são autorizados. Confraternizações só no salão de festas e dentro de limites toleráveis.", f:"Cartilha, p. 2, item 5", p:"sabado domingo tarde barulho som alto maquina maquinario obra reforma festa paredao musica" }
+  ]},
+  { tema:"Piscina", icone:"piscina", itens:[
+    { t:"Horários", x:"A piscina é liberada aos sábados a partir das 10h, pois é limpa às segundas e aos sábados. Os demais horários estão no quadro de avisos da piscina.", f:"Cartilha, p. 3, itens 6 e 9", p:"piscina horario sabado limpeza funcionamento aberta liberada raimundo" },
+    { t:"Higiene", x:"Tome ducha antes de entrar na piscina. Evite óleos bronzeadores e produtos gordurosos antes do mergulho.", f:"Cartilha, p. 3, item 6", p:"piscina ducha banho oleo bronzeador protetor higiene" },
+    { t:"Crianças", x:"Menores de 12 anos devem estar acompanhados por um adulto responsável o tempo todo.", f:"Cartilha, p. 3, item 6", p:"crianca criancas menor filho piscina acompanhado adulto 12 anos" },
+    { t:"Vidro proibido", x:"É proibido usar copos, pratos e garrafas de vidro ao redor da piscina. Use plástico ou acrílico.", f:"Cartilha, p. 3, item 6", p:"vidro copo prato garrafa taca piscina acrilico plastico" },
+    { t:"Visitantes", x:"O acesso de convidados segue o limite definido pela administração e o bom senso, para não sobrecarregar o espaço.", f:"Cartilha, p. 3, item 6", p:"visita visitante convidado piscina limite quantidade" }
+  ]},
+  { tema:"Mudanças", icone:"mudanca", itens:[
+    { t:"Horário de mudança", x:"De preferência de segunda a sábado, pela manhã. Em outros dias e horários, a mudança pode ser feita se não causar ruído.", f:"Cartilha, p. 3, item 10", p:"mudanca mudar caminhao carreto frete horario entrada saida" }
+  ]},
+  { tema:"Taxa de condomínio", icone:"taxa", itens:[
+    { t:"Valores e vencimento", x:"Casas: R$ 200,00 por mês. Casas em construção e terrenos: R$ 170,00 por mês. Vencimento até o dia 05 de cada mês.", f:"Cartilha, p. 3, item 8", p:"taxa condominio mensalidade valor pagar pagamento boleto vencimento terreno construcao 200 170" }
+  ]},
+  { tema:"Boa vizinhança", icone:"vizinho", itens:[
+    { t:"Convivência", x:"Cumprimente vizinhos e funcionários, seja compreensivo com crianças, idosos e pessoas com necessidades especiais, e converse com cordialidade para resolver divergências antes que virem conflito.", f:"Cartilha, p. 3, item 7", p:"vizinho vizinhanca convivencia conflito briga reclamacao respeito educacao" }
+  ]}
+];
+
+/* Atalhos de busca */
+const DEF_SUGESTOES = ["cachorro","reforma","domingo","entulho","festa","vidro","mudança","piscina","lixo"];
+
+/* Documentos iniciais (o link é preenchido pelo painel do síndico) */
+const DEF_DOCS = [
+  { titulo: "Cartilha de Boa Convivência", desc: "Normas e regulamento interno do condomínio (3 páginas).", link: "" },
+  { titulo: "Regulamento Interno", desc: "Documento completo do condomínio.", link: "" }
+];
+
+/* Dados em uso. O painel do síndico altera estes dados e salva tudo em data.json */
+const D = {
+  config: Object.assign({}, DEF_CONFIG),
+  reservas: DEF_RESERVAS.slice(),
+  contatos: DEF_CONTATOS.slice(),
+  horarios: DEF_HORARIOS.slice(),
+  regras: DEF_REGRAS.slice(),
+  sugestoes: DEF_SUGESTOES.slice(),
+  docs: DEF_DOCS.slice()
+};
+let CONFIG=D.config,RESERVAS=D.reservas,CONTATOS=D.contatos,HORARIOS=D.horarios,REGRAS=D.regras,SUGESTOES=D.sugestoes,DOCS=D.docs;
+function aplicar(){CONFIG=D.config;RESERVAS=D.reservas;CONTATOS=D.contatos;HORARIOS=D.horarios;REGRAS=D.regras;SUGESTOES=D.sugestoes;DOCS=D.docs}
+
+
+/* =====================================================================
+   A PARTIR DAQUI É O FUNCIONAMENTO DA PÁGINA (não precisa mexer)
+   ===================================================================== */
+
+/* ---------- Ícones (traço fino) ---------- */
+const IC={
+ agenda:'<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/>',
+ contatos:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+ regras:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+ buscar:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ agora:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ docs:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+ seg:'<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ festa:'<path d="M8 3h8l-1 7a3 3 0 0 1-6 0z"/><path d="M12 13v8M8 21h8"/>',
+ lixo:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/>',
+ reciclar:'<path d="M7 8h10l-2-3M17 16H7l2 3"/><path d="M4 12a8 8 0 0 1 3-6M20 12a8 8 0 0 1-3 6"/>',
+ pet:'<circle cx="6" cy="10" r="1.8"/><circle cx="10" cy="6" r="1.8"/><circle cx="14" cy="6" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M12 12c-3 0-5 2.5-5 5 0 1.8 1.5 2.5 3 2.2 1-.2 1.4-.4 2-.4s1 .2 2 .4c1.5.3 3-.4 3-2.2 0-2.5-2-5-5-5z"/>',
+ som:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/>',
+ piscina:'<path d="M3 8c2 0 2 1.5 4.5 1.5S10 8 12 8s2.5 1.5 4.5 1.5S19 8 21 8M3 13c2 0 2 1.5 4.5 1.5S10 13 12 13s2.5 1.5 4.5 1.5S19 13 21 13M3 18c2 0 2 1.5 4.5 1.5S10 18 12 18s2.5 1.5 4.5 1.5S19 18 21 18"/>',
+ mudanca:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+ taxa:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>',
+ vizinho:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.5.2 4.5 2.2 4.5 4.8"/>',
+ obra:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+ limpeza:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
+ chat:'<path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12z"/>',
+ enviar:'<path d="m22 2-11 11M22 2l-7 20-4-9-9-4z"/>',
+ copiar:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+ ok:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+ av:'<path d="M12 3 2 20h20z"/><path d="M12 10v5M12 18v.5"/>',
+ no:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>',
+ predio:'<path d="M4 21V10l6-4 6 4v11"/><path d="M16 21V8l4-2v15M2 21h20M8 14h2M8 17h2"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ voltar:'<path d="m15 18-6-6 6-6"/>',
+ prev:'<path d="m15 18-6-6 6-6"/>',
+ prox:'<path d="m9 18 6-6-6-6"/>'
+};
+const ic=(n,s)=>'<svg class="ic" viewBox="0 0 24 24" width="'+(s||20)+'" height="'+(s||20)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[n]||"")+'</svg>';
+const chipic=(n,sm)=>'<span class="chipic'+(sm?' sm':'')+'">'+ic(n,sm?20:24)+'</span>';
+
+const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const DIAS=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+const ESPACOS=["Salão de Festas","Quiosque maior","Quiosque menor","Outro"];
+const hoje=new Date();
+const st={ano:hoje.getFullYear(),mes:hoje.getMonth(),filtro:"Todos",dia:null};
+let statusAgenda="";
+let locais=[];try{locais=JSON.parse(localStorage.getItem("reservasLocais")||"[]")}catch(e){}
+function salvarLocais(){try{localStorage.setItem("reservasLocais",JSON.stringify(locais))}catch(e){}}
+let confirmacao=null,lastRoute=null;
+/* reservas registradas (arquivo/planilha) + as salvas neste celular */
+function todas(){
+  const out=RESERVAS.slice();
+  locais.forEach(l=>{if(!RESERVAS.some(r=>r.data===l.data&&r.espaco===l.espaco&&r.inicio===l.inicio))out.push(l)});
+  return out;
+}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const key=(y,m,d)=>y+"-"+pad(m+1)+"-"+pad(d);
+const br=iso=>iso.split("-").reverse().join("/");
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const digits=s=>String(s).replace(/\D/g,"");
+function numWa(n){let d=digits(n);if(d&&d.length<=11)d="55"+d;return d}
+function waLink(text,num){return "https://wa.me/"+(num?numWa(num):"")+"?text="+encodeURIComponent(text)}
+const aviso=(tipo,txt)=>'<div class="aviso '+tipo+'">'+ic(tipo==="info"?"info":tipo,20)+'<div>'+txt+'</div></div>';
+
+/* ---------- Navegação ---------- */
+const TITULOS={"":"Início",agenda:"Agenda e reservas",contatos:"Horários e contatos",regras:"Regras de convivência",buscar:"Buscar uma dúvida",agora:"Posso agora?",docs:"Documentos e administração",admin:"Área do síndico"};
+function render(){
+  const r=(location.hash||"#/").replace(/^#\/?/,"");
+  const view={"":vHome,agenda:vAgenda,contatos:vContatos,regras:vRegras,buscar:vBuscar,agora:vAgora,docs:vDocs,admin:vAdmin}[r]||vHome;
+  const home=r===""||!TITULOS.hasOwnProperty(r);
+  $("app").innerHTML=
+   '<header class="top">'+(home?'<span class="logo">'+ic("predio",34)+'</span><span class="vdiv"></span>':'<a class="voltar" href="#/" aria-label="Voltar ao início">'+ic("voltar",22)+'</a>')+
+   '<h1>'+(home?'<span class="sub">Portal do morador</span>'+esc(CONFIG.nome):esc(TITULOS[r]))+'</h1></header><main>'+view()+
+   '<div class="rodape">Informações da Cartilha de Boa Convivência · Atualizado em '+esc(CONFIG.atualizadoEm)+(r==="admin"?'':'<br><a class="admlink" href="#/admin">'+ic("lock",15)+'Área do síndico</a>')+'</div></main>';
+  if(r!=="agenda")confirmacao=null;
+  if(r!==lastRoute){window.scrollTo(0,0);lastRoute=r}
+  if(r==="buscar")buscar();
+}
+window.addEventListener("hashchange",render);
+
+/* ---------- Início ---------- */
+function tile(rota,icone,t,s){return '<a class="tile" href="#/'+rota+'">'+chipic(icone)+'<div class="tx"><div class="t">'+t+'</div><div class="s">'+s+'</div></div><span class="chev">'+ic("prox",20)+'</span></a>'}
+let buscaInicial="";
+function irBuscar(){buscaInicial=$("hq").value.trim();location.hash="#/buscar"}
+function vHome(){
+  return '<div class="hero"><h2>Como podemos ajudar?</h2><p>Encontre informações e serviços do condomínio.</p></div>'+
+  '<div class="busca">'+ic("buscar",22)+'<input id="hq" type="search" enterkeyhint="search" placeholder="O que você procura?" onkeydown="if(event.key===\'Enter\')irBuscar()" autocomplete="off"></div>'+
+  '<div class="grid">'+
+  tile("agenda","agenda","Agenda e reservas","Salão e quiosques")+
+  tile("contatos","contatos","Horários e contatos","Ligar com um toque")+
+  tile("regras","regras","Regras","Organizadas por assunto")+
+  tile("buscar","buscar","Buscar dúvida","Digite uma palavra")+
+  tile("agora","agora","Posso agora?","Barulho, lixo, piscina")+
+  tile("docs","docs","Documentos e síndico","Cartilha e contato")+
+  '</div>';
+}
+
+/* ---------- Agenda e reservas ---------- */
+function mudarMes(d){st.mes+=d;if(st.mes<0){st.mes=11;st.ano--}if(st.mes>11){st.mes=0;st.ano++}st.dia=null;render()}
+function setMesAno(){st.mes=+$("selMes").value;st.ano=+$("selAno").value;st.dia=null;render()}
+function setFiltro(f){st.filtro=f;render()}
+function setDia(k){st.dia=(st.dia===k)?null:k;render();const e=$("listaRes");if(e&&st.dia)e.scrollIntoView({behavior:"smooth",block:"start"})}
+function itemRes(r){
+  return '<div class="res-item"><b>'+esc(r.espaco)+'</b>'+br(r.data)+' · '+esc(r.inicio)+' às '+esc(r.fim)+
+   (r.quem?'<br><span class="muted">'+esc(r.quem)+'</span>':'')+(r.obs?'<br><span class="muted">'+esc(r.obs)+'</span>':'')+
+   (r.local?'<div class="muted" style="margin-top:4px">Salva neste celular. Lembre de compartilhar no grupo.</div><button class="chip" style="margin-top:8px" onclick="removerLocal('+r.id+')">Cancelar esta reserva</button>':'')+'</div>';
+}
+function removerLocal(id){if(!confirm("Cancelar esta reserva?"))return;locais=locais.filter(r=>r.id!==id);salvarLocais();confirmacao=null;render()}
+function msgMes(ano,mes,nova){
+  const pre=ano+"-"+pad(mes+1);
+  const l=todas().filter(r=>r.data.indexOf(pre)===0).sort((a,b)=>(a.data+a.inicio).localeCompare(b.data+b.inicio));
+  let t="*Reservas de "+MESES[mes]+" de "+ano+"*\n\n";
+  if(nova)t+="*Nova reserva:* "+nova.espaco+", dia "+br(nova.data)+", das "+nova.inicio+" às "+nova.fim+" ("+nova.quem+")"+(nova.obs?" – "+nova.obs:"")+"\n\n";
+  t+="*Agenda do mês:*\n"+(l.length?l.map(r=>"• "+br(r.data).slice(0,5)+" · "+r.inicio+"–"+r.fim+" · "+r.espaco+(r.quem?" · "+r.quem:"")).join("\n"):"Nenhuma reserva.");
+  return t;
+}
+function cardConfirmacao(){
+  if(!confirmacao)return"";
+  return '<div class="card conf"><div class="cardhead">'+chipic("ok",true)+'<h3>Reserva salva!</h3></div>'+
+  '<p style="margin:0 0 8px">Falta só um passo: envie a mensagem abaixo no grupo <b>'+esc(CONFIG.nomeGrupoReservas)+'</b> para avisar os vizinhos. Compartilhar é sua responsabilidade. A mensagem já leva a agenda do mês.</p>'+
+  '<div class="msgbox">'+esc(confirmacao.texto)+'</div>'+
+  '<div class="row"><button class="btn zap" onclick="enviarConf()">'+ic("enviar",18)+'Enviar no grupo</button><button class="btn sec" onclick="copiarConf()">'+ic("copiar",18)+'Copiar mensagem</button></div>'+
+  (CONFIG.linkGrupoReservas?'<div class="row"><a class="btn sec" target="_blank" href="'+esc(CONFIG.linkGrupoReservas)+'">Abrir o grupo no WhatsApp</a></div>':'')+
+  '<p class="muted" style="margin:10px 0 0">Ao tocar em <b>Enviar no grupo</b>, o WhatsApp abre: escolha o grupo <b>'+esc(CONFIG.nomeGrupoReservas)+'</b> e toque em enviar.</p>'+
+  '<div class="row"><button class="chip" onclick="fecharConf()">Fechar</button></div></div>';
+}
+function enviarConf(){if(confirmacao)window.open(waLink(confirmacao.texto,""),"_blank")}
+function copiarConf(){if(!confirmacao)return;const t=confirmacao.texto;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert("Mensagem copiada! Cole no grupo "+CONFIG.nomeGrupoReservas+".")).catch(()=>prompt("Copie a mensagem:",t))}
+function fecharConf(){confirmacao=null;render()}
+function vAgenda(){
+  const anos=[];for(let a=hoje.getFullYear()-1;a<=hoje.getFullYear()+3;a++)anos.push(a);
+  const first=new Date(st.ano,st.mes,1).getDay(),n=new Date(st.ano,st.mes+1,0).getDate();
+  const filt=todas().filter(r=>st.filtro==="Todos"||r.espaco===st.filtro);
+  const map={};filt.forEach(r=>{(map[r.data]=map[r.data]||[]).push(r)});
+  let cells=["D","S","T","Q","Q","S","S"].map(x=>'<div class="h">'+x+'</div>').join("");
+  for(let i=0;i<first;i++)cells+="<div></div>";
+  for(let d=1;d<=n;d++){
+    const k=key(st.ano,st.mes,d);
+    const cls=["d",k===key(hoje.getFullYear(),hoje.getMonth(),hoje.getDate())?"hoje":"",map[k]?"res":"",st.dia===k?"sel":""].join(" ");
+    cells+='<button class="'+cls+'" onclick="setDia(\''+k+'\')">'+d+(map[k]?"<i></i>":"")+'</button>';
+  }
+  const prefixo=st.ano+"-"+pad(st.mes+1);
+  const lista=filt.filter(r=>st.dia?r.data===st.dia:r.data.indexOf(prefixo)===0).sort((a,b)=>(a.data+a.inicio).localeCompare(b.data+b.inicio));
+  const titLista=st.dia?"Reservas em "+br(st.dia):"Reservas de "+MESES[st.mes]+" de "+st.ano;
+  const itens=lista.length?lista.map(itemRes).join(""):
+    aviso("ok",st.dia?"Nenhuma reserva neste dia.":"Nenhuma reserva neste mês.");
+  const chips=["Todos"].concat(ESPACOS).map(f=>'<button class="chip '+(st.filtro===f?"on":"")+'" onclick="setFiltro(\''+f+'\')">'+f+'</button>').join("");
+  return cardConfirmacao()+aviso("info","As reservas são feitas <b>somente pelo grupo de WhatsApp</b>. Sem limite por morador e sem taxa. Piscina, parquinho e academia <b>não</b> têm reserva.").replace('class="aviso info"','class="aviso info" style="margin:0 0 14px"')+
+  '<div class="chips">'+chips+'</div>'+
+  '<div class="nav"><button onclick="mudarMes(-1)" aria-label="Mês anterior">'+ic("prev",22)+'</button>'+
+  '<select id="selMes" onchange="setMesAno()">'+MESES.map((m,i)=>'<option value="'+i+'"'+(i===st.mes?" selected":"")+'>'+m+'</option>').join("")+'</select>'+
+  '<select id="selAno" onchange="setMesAno()">'+anos.map(a=>'<option'+(a===st.ano?" selected":"")+'>'+a+'</option>').join("")+'</select>'+
+  '<button onclick="mudarMes(1)" aria-label="Próximo mês">'+ic("prox",22)+'</button></div>'+
+  '<div class="cal">'+cells+'</div>'+
+  '<h3 class="sec" id="listaRes">'+titLista+'</h3>'+itens+
+  (statusAgenda?'<p class="muted">'+esc(statusAgenda)+'</p>':'')+
+  '<div class="card" style="margin-top:18px"><div class="cardhead">'+chipic("agenda",true)+'<h3>Quero reservar</h3></div><p class="muted" style="margin:0">Preencha e toque em <b>Salvar reserva</b>: ela aparece no calendário e você recebe a mensagem pronta para enviar no grupo.</p>'+
+  '<label>O que você quer reservar?</label><select id="rs_esp" onchange="checaReserva()">'+ESPACOS.map(e=>'<option>'+e+'</option>').join("")+'</select>'+
+  '<label>Dia</label><input type="date" id="rs_data" min="'+key(hoje.getFullYear(),hoje.getMonth(),hoje.getDate())+'" onchange="checaReserva()">'+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label>Início</label><input type="time" id="rs_ini" onchange="checaReserva()"></div><div><label>Término</label><input type="time" id="rs_fim" onchange="checaReserva()"></div></div>'+
+  '<label>Seu nome ou número da casa</label><input id="rs_quem" placeholder="Ex.: Maria – Casa 12" oninput="checaReserva()">'+
+  '<label>Observação (opcional)</label><input id="rs_obs" placeholder="Ex.: aniversário, cerca de 30 pessoas">'+
+  '<div id="rs_aviso"></div>'+
+  '<div class="row"><button class="btn full" style="width:100%" onclick="salvarReserva()">'+ic("ok",18)+'Salvar reserva</button></div></div>';
+}
+function dadosReserva(){return{esp:$("rs_esp").value,data:$("rs_data").value,ini:$("rs_ini").value,fim:$("rs_fim").value,quem:$("rs_quem").value.trim(),obs:$("rs_obs").value.trim()}}
+function checaReserva(){
+  const d=dadosReserva();let h="";
+  if(d.data&&d.ini&&d.fim){
+    if(d.fim<=d.ini)h=aviso("no","O horário de término precisa ser depois do início.");
+    else if(d.esp!=="Outro"){
+      const c=todas().filter(r=>r.espaco===d.esp&&r.data===d.data&&d.ini<r.fim&&r.inicio<d.fim);
+      h=c.length?aviso("av","Já existe reserva neste espaço, neste dia, entre "+esc(c[0].inicio)+" e "+esc(c[0].fim)+". Escolha outro horário."):aviso("ok","Horário livre na agenda.");
+    }
+  }
+  $("rs_aviso").innerHTML=h;
+}
+function salvarReserva(){
+  const d=dadosReserva();
+  if(!d.data||!d.ini||!d.fim||!d.quem){alert("Preencha o dia, o início, o término e seu nome ou casa.");return}
+  if(d.fim<=d.ini){alert("O horário de término precisa ser depois do início.");return}
+  if(d.esp!=="Outro"){
+    const c=todas().filter(r=>r.espaco===d.esp&&r.data===d.data&&d.ini<r.fim&&r.inicio<d.fim);
+    if(c.length){alert("Esse espaço já está reservado nesse dia entre "+c[0].inicio+" e "+c[0].fim+". Escolha outro horário.");return}
+  }
+  const nova={data:d.data,inicio:d.ini,fim:d.fim,espaco:d.esp,quem:d.quem,obs:d.obs,local:true,id:Date.now()};
+  locais.push(nova);salvarLocais();
+  const p=d.data.split("-");st.ano=+p[0];st.mes=+p[1]-1;st.dia=d.data;st.filtro="Todos";
+  confirmacao={texto:msgMes(st.ano,st.mes,nova)};
+  render();window.scrollTo(0,0);
+}
+
+/* ---------- Horários e contatos ---------- */
+function vContatos(){
+  const cont=CONTATOS.map(c=>'<div class="card"><div class="cardhead">'+chipic("user",true)+'<div><h3>'+esc(c.nome)+'</h3><div class="muted">'+esc(c.funcao)+' · '+esc(c.tel)+'</div></div></div>'+(c.obs?'<div class="muted">'+esc(c.obs)+'</div>':'')+
+   '<div class="row"><a class="btn" href="tel:+'+numWa(c.tel)+'">'+ic("contatos",18)+'Ligar</a><a class="btn zap" target="_blank" href="'+waLink("Olá, "+c.nome+"!",c.tel)+'">'+ic("chat",18)+'WhatsApp</a></div></div>').join("");
+  const hor=HORARIOS.map(h=>'<div class="hrow">'+chipic(h[0],true)+'<div><b>'+esc(h[1])+'</b><span>'+esc(h[2])+'</span></div></div>').join("");
+  return '<h3 class="sec" style="margin-top:0">Contatos úteis</h3>'+cont+'<h3 class="sec">Horários importantes</h3><div class="card" style="padding-top:4px;padding-bottom:4px">'+hor+'</div>';
+}
+
+/* ---------- Regras ---------- */
+function itemRegra(i){return '<div class="regra"><b>'+esc(i.t)+'</b>'+esc(i.x)+'<br><span class="fonte">'+ic("docs",14)+esc(i.f)+'</span></div>'}
+function vRegras(){
+  return REGRAS.map(g=>'<details class="tema"><summary>'+chipic(g.icone,true)+esc(g.tema)+'</summary><div class="corpo">'+g.itens.map(itemRegra).join("")+'</div></details>').join("");
+}
+
+/* ---------- Buscar ---------- */
+function vBuscar(){
+  const v=buscaInicial;buscaInicial="";
+  return '<input id="q" type="search" value="'+esc(v)+'" placeholder="Digite: cachorro, reforma, domingo…" oninput="buscar()" autocomplete="off">'+
+  '<div class="chips" style="margin-top:12px;flex-wrap:wrap;overflow:visible">'+SUGESTOES.map(s=>'<button class="chip" onclick="$(\'q\').value=\''+s+'\';buscar()">'+s+'</button>').join("")+'</div><div id="res"></div>';
+}
+function buscar(){
+  const q=norm($("q").value).trim();const out=$("res");
+  if(!q){out.innerHTML='<p class="muted">Digite uma palavra ou toque em uma sugestão.</p>';return}
+  const toks=q.split(/\s+/).filter(t=>t.length>1);
+  const achados=[];
+  REGRAS.forEach(g=>g.itens.forEach(i=>{
+    const alvo=norm(i.t+" "+i.p+" "+g.tema),corpo=norm(i.x);let s=0;
+    toks.forEach(t=>{if(alvo.indexOf(t)>=0)s+=3;else if(corpo.indexOf(t)>=0)s+=1});
+    if(s>0)achados.push({s,g,i});
+  }));
+  achados.sort((a,b)=>b.s-a.s);
+  out.innerHTML=achados.length?achados.slice(0,8).map(a=>'<div class="card"><div class="cardhead">'+chipic(a.g.icone,true)+'<span class="muted">'+esc(a.g.tema)+'</span></div>'+itemRegra(a.i).replace('class="regra"','class="regra" style="border-top:0;padding-top:0"')+'</div>').join(""):
+   aviso("av","Não encontrei isso na cartilha.")+'<div class="row"><a class="btn zap" target="_blank" href="'+waLink("Olá! Tenho uma dúvida sobre o condomínio: "+$("q").value,CONFIG.whatsappSindico)+'">'+ic("chat",18)+'Perguntar ao síndico</a></div>';
+}
+
+/* ---------- Posso agora? ---------- */
+function respostas(){
+  const n=new Date(),dia=n.getDay(),h=n.getHours()+n.getMinutes()/60,util=dia>=1&&dia<=5;
+  const R=[];
+  let b;
+  if(h<6||h>=22)b=["no","Não","Horário de silêncio: das 22h às 6h, todos os dias."];
+  else if(dia===0)b=["no","Não","Aos domingos são proibidos maquinário e ruídos intensos, e sons altos em residências não são autorizados."];
+  else if(dia===6&&h>=12)b=["no","Não","Aos sábados à tarde são proibidos maquinário e ruídos intensos, e sons altos em residências não são autorizados."];
+  else if(h>=8&&h<18&&util)b=["ok","Sim, com bom senso","Obras e barulhos moderados são permitidos nos dias úteis, das 8h às 18h."];
+  else if(dia===6)b=["av","Com cuidado","A cartilha restringe ruídos intensos só aos sábados à tarde. Pela manhã, mantenha o bom senso."];
+  else b=["av","Evite","Fora do horário de 8h às 18h, evite obras e barulhos e mantenha o volume baixo, respeitando os vizinhos."];
+  R.push(["obra","Posso fazer obra ou barulho agora?"].concat(b));
+  let l;
+  if(dia===0)l=["no","Não","Aos domingos é proibido descartar lixo comum. Aguarde a segunda-feira, até as 14h."];
+  else if(dia===6)l=h<8?["ok","Sim","Aos sábados o lixo pode ser colocado até as 8h, em sacos bem fechados."]:["no","Não","Aos sábados o lixo só pode ser colocado até as 8h. Aguarde a segunda-feira, até as 14h."];
+  else l=h<14?["ok","Sim","Nos dias úteis o lixo pode ser colocado até as 14h, em sacos bem fechados."]:["no","Não","Hoje o horário já passou (até 14h). Coloque amanhã de manhã, em sacos bem fechados."];
+  R.push(["lixo","Posso colocar o lixo agora?"].concat(l));
+  let p;
+  if(h<6||h>=22)p=["no","Não","Horário de silêncio, das 22h às 6h."];
+  else if(dia===6)p=h<10?["av","Ainda não","Aos sábados a piscina é liberada a partir das 10h, depois da limpeza."]:["ok","Provavelmente sim","Aos sábados está liberada a partir das 10h. Confira o quadro de avisos da piscina."];
+  else if(dia===1)p=["av","Confira","Segunda-feira é dia de limpeza da piscina. Veja o quadro de avisos da piscina."];
+  else p=["av","Confira o quadro","Os horários de funcionamento estão no quadro de avisos da piscina."];
+  p[2]+=" Lembre: ducha antes, nada de vidro e crianças menores de 12 anos sempre com adulto.";
+  R.push(["piscina","Posso usar a piscina agora?"].concat(p));
+  let m;
+  if(h<6||h>=22)m=["no","Não","Horário de silêncio, das 22h às 6h."];
+  else if(dia>=1&&dia<=6&&h<12)m=["ok","Sim","Segunda a sábado, pela manhã, é o horário preferencial para mudanças."];
+  else m=["av","Só sem ruído","O horário preferencial é de segunda a sábado, pela manhã. Em outros horários só se a mudança não causar barulho."];
+  R.push(["mudanca","Posso fazer mudança agora?"].concat(m));
+  const lim=(dia===1||dia===3||dia===5)&&h>=17&&h<19;
+  R.push(["limpeza","A equipe de limpeza está no condomínio?",lim?"ok":"av",lim?"Sim":"Agora não",lim?"A limpeza trabalha hoje até as 19h.":"A equipe trabalha às segundas, quartas e sextas, das 17h às 19h."]);
+  return R;
+}
+function vAgora(){
+  const n=new Date();
+  return '<div class="agora">'+ic("agora",26)+'<div><small>Agora</small><b>'+DIAS[n.getDay()]+', '+pad(n.getHours())+':'+pad(n.getMinutes())+'</b></div></div>'+
+  respostas().map(r=>'<div class="card"><div class="cardhead">'+chipic(r[0],true)+'<h3>'+r[1]+'</h3></div><span class="badge '+r[2]+'">'+ic(r[2],15)+r[3]+'</span><div>'+esc(r[4])+'</div></div>').join("")+
+  '<p class="muted">As respostas usam o dia e a hora do seu celular e seguem a Cartilha de Boa Convivência.</p>';
+}
+
+/* ---------- Documentos e administração ---------- */
+function safeUrl(u){u=String(u||"").trim();if(!u)return"";if(/^https?:\/\//i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u))return"";return u}
+function vDocs(){
+  const lista=DOCS.map(d=>{const l=safeUrl(d.link);return '<div class="card"><div class="cardhead">'+chipic("docs",true)+'<h3>'+esc(d.titulo)+'</h3></div><div class="muted">'+esc(d.desc)+'</div><div class="row">'+(l?'<a class="btn" target="_blank" rel="noopener" href="'+esc(l)+'">Abrir documento</a>':'<span class="muted">Em breve neste portal. Peça ao síndico.</span>')+'</div></div>'}).join("");
+  return lista+
+  '<div class="card"><div class="cardhead">'+chipic("user",true)+'<h3>Falar com o síndico</h3></div><div class="muted">Para dúvidas que não estão aqui ou para entrar no grupo de reservas. Outros assuntos continuam no grupo do condomínio.</div><div class="row">'+
+  '<a class="btn zap" target="_blank" href="'+waLink("Olá, síndico! Tenho uma dúvida sobre o condomínio.",CONFIG.whatsappSindico)+'">'+ic("chat",18)+'Chamar o síndico</a>'+
+  '<a class="btn sec" target="_blank" href="'+waLink("Olá, síndico! Gostaria de ser adicionado(a) ao grupo de reservas.",CONFIG.whatsappSindico)+'">Entrar no grupo de reservas</a></div></div>';
+}
+
+/* =====================================================================
+   PAINEL DO SÍNDICO  (edição protegida por uma chave do GitHub)
+   Quem não tem a chave não consegue salvar nada: o GitHub recusa.
+   ===================================================================== */
+const GH_PADRAO={owner:"prisciladias-sys",repo:"Portal-do-morador---Condominio-Licia-Santiago"};
+function ghRepo(){
+  const h=location.hostname;
+  if(/\.github\.io$/i.test(h)){const o=h.replace(/\.github\.io$/i,""),r=location.pathname.split("/")[1];if(o&&r)return{owner:o,repo:r}}
+  return GH_PADRAO;
+}
+const SES_KEY="portalSessaoSindico";
+let tok="";try{tok=localStorage.getItem(SES_KEY)||""}catch(e){}
+let acesso,acessoCarregando=false;
+const adm={sujo:false,ocupado:false,msg:"",reconf:false};
+function ghUrl(p){const g=ghRepo();return "https://api.github.com/repos/"+g.owner+"/"+g.repo+(p||"")}
+function ghH(extra){return Object.assign({"Authorization":"Bearer "+tok,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},extra||{})}
+function erroGh(e){
+  const m=String(e&&e.message||e);
+  if(/^401/.test(m))return "A chave não vale mais (venceu ou foi cancelada). Entre de novo com uma chave nova.";
+  if(/^(403|404)/.test(m))return "A chave não tem permissão para alterar o portal. Confira se ela foi liberada para este repositório, com a permissão Contents: Read and write.";
+  if(/^(409|422)/.test(m))return "Outra alteração foi salva ao mesmo tempo. Toque em Salvar de novo.";
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return "Sem conexão com a internet. Tente de novo.";
+  return "Não consegui salvar ("+m+").";
+}
+function b64txt(s){const b=new TextEncoder().encode(s);let bin="";for(let i=0;i<b.length;i++)bin+=String.fromCharCode(b[i]);return btoa(bin)}
+async function ghPut(path,b64,msg){
+  const url=ghUrl("/contents/"+path.split("/").map(encodeURIComponent).join("/"));
+  let sha;
+  const g=await fetch(url,{headers:ghH(),cache:"no-store"});
+  if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error(g.status);
+  const r=await fetch(url,{method:"PUT",headers:ghH({"Content-Type":"application/json"}),body:JSON.stringify({message:msg,content:b64,sha:sha})});
+  if(!r.ok){let t="";try{t=(await r.json()).message}catch(e){}throw new Error(r.status+" "+t)}
+}
+
+/* ----- senha fixa: a chave do GitHub fica guardada CRIPTOGRAFADA (acesso.json) e só abre com a senha ----- */
+const b64u=a=>{let s="";a.forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+const u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function chaveDaSenha(pw,salt){
+  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:300000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function cifrar(token,pw){
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const k=await chaveDaSenha(pw,salt);
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(token));
+  return {v:1,salt:b64u(salt),iv:b64u(iv),data:b64u(new Uint8Array(ct))};
+}
+async function decifrar(pw){
+  const k=await chaveDaSenha(pw,u8(acesso.salt));
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:u8(acesso.iv)},k,u8(acesso.data));
+  return new TextDecoder().decode(pt);
+}
+async function carregarAcesso(){
+  if(acessoCarregando)return;acessoCarregando=true;
+  try{const r=await fetch("acesso.json?v="+Date.now(),{cache:"no-store"});acesso=r.ok?await r.json():null}catch(e){acesso=null}
+  acessoCarregando=false;if(location.hash==="#/admin")render();
+}
+function admMsg(t,tipo){const e=$("adm_msg");if(e)e.innerHTML=t?aviso(tipo,t):""}
+function guardaSessao(){try{localStorage.setItem(SES_KEY,tok)}catch(e){}}
+async function entrarAdmin(){
+  const pw=$("adm_pw").value;
+  if(!pw){admMsg("Digite a senha.","no");return}
+  admMsg("Conferindo…","info");
+  try{tok=await decifrar(pw);guardaSessao();render()}
+  catch(e){tok="";admMsg("Senha incorreta.","no")}
+}
+async function configurarAdmin(){
+  const t=($("adm_tok").value||"").trim(),p1=$("adm_pw").value,p2=$("adm_pw2").value;
+  if(!t){admMsg("Cole a chave do GitHub.","no");return}
+  if(p1.length<6){admMsg("Escolha uma senha com pelo menos 6 caracteres.","no");return}
+  if(p1!==p2){admMsg("As duas senhas não são iguais.","no");return}
+  admMsg("Conferindo a chave…","info");
+  const antiga=tok;tok=t;
+  try{
+    const r=await fetch(ghUrl(""),{headers:ghH(),cache:"no-store"});
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();
+    if(j.permissions&&j.permissions.push===false)throw new Error("403");
+    const blob=await cifrar(t,p1);
+    await ghPut("acesso.json",b64txt(JSON.stringify(blob)),"Configurar acesso do síndico");
+    acesso=blob;guardaSessao();render();
+  }catch(e){tok=antiga;admMsg(erroGh(e),"no")}
+}
+async function trocarSenha(){
+  const p1=$("adm_np1").value,p2=$("adm_np2").value,e=$("adm_npmsg");
+  if(p1.length<6){e.innerHTML=aviso("no","Use pelo menos 6 caracteres.");return}
+  if(p1!==p2){e.innerHTML=aviso("no","As duas senhas não são iguais.");return}
+  try{const blob=await cifrar(tok,p1);await ghPut("acesso.json",b64txt(JSON.stringify(blob)),"Nova senha do síndico");acesso=blob;e.innerHTML=aviso("ok","Senha trocada. Vale a partir de agora em todos os aparelhos.")}
+  catch(x){e.innerHTML=aviso("no",erroGh(x))}
+}
+function reconfigurar(){acesso=null;adm.reconf=true;render()}
+function sairAdmin(){
+  if(adm.sujo&&!confirm("Há alterações não salvas. Sair mesmo assim?"))return;
+  adm.sujo=false;tok="";try{localStorage.removeItem(SES_KEY)}catch(e){}
+  location.hash="#/";location.reload();
+}
+window.addEventListener("beforeunload",e=>{if(adm.sujo){e.preventDefault();e.returnValue=""}});
+
+/* ----- edição dos dados ----- */
+const ICONES={agenda:"Calendário",lixo:"Lixo",reciclar:"Reciclagem",som:"Silêncio / som",obra:"Obra / ferramenta",piscina:"Piscina",limpeza:"Limpeza",mudanca:"Mudança / caixa",taxa:"Taxa / cartão",seg:"Segurança",festa:"Festa",pet:"Animais",vizinho:"Vizinhança",regras:"Livro",docs:"Documento",contatos:"Telefone",user:"Pessoa"};
+const ICON_OPTS=Object.keys(ICONES).map(k=>[k,ICONES[k]]);
+const NOVO={
+  contatos:()=>({nome:"",funcao:"",tel:"",obs:""}),
+  horarios:()=>["agenda","",""],
+  regras:()=>({tema:"Novo assunto",icone:"regras",itens:[]}),
+  itens:()=>({t:"",x:"",f:"",p:""}),
+  docs:()=>({titulo:"",desc:"",link:""}),
+  reservas:()=>({data:"",inicio:"",fim:"",espaco:ESPACOS[0],quem:"",obs:""})
+};
+function admArr(path){let o=D;path.split(".").forEach(k=>{o=o[k]});return o}
+function admSt(t){adm.msg=t;const e=$("adm_st");if(e)e.textContent=t}
+function admSet(path,v){const p=path.split(".");let o=D;for(let i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=v;adm.sujo=true;admSt("Há alterações não salvas.")}
+function admRender(){
+  const ab=[].slice.call(document.querySelectorAll("details.adm")).map(d=>d.open),y=window.scrollY;
+  render();
+  [].slice.call(document.querySelectorAll("details.adm")).forEach((d,i)=>{if(ab.length)d.open=!!ab[i]});
+  window.scrollTo(0,y);
+}
+function admAdd(path,tipo){admArr(path).push(NOVO[tipo]());adm.sujo=true;admSt("Há alterações não salvas.");admRender()}
+function admDel(path,i){if(!confirm("Remover este item?"))return;admArr(path).splice(i,1);adm.sujo=true;admSt("Há alterações não salvas.");admRender()}
+
+/* ----- campos ----- */
+function fld(label,path,val,o){o=o||{};return '<label>'+label+'</label><input'+(o.type?' type="'+o.type+'"':'')+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+' value="'+esc(val)+'" oninput="admSet(\''+path+'\',this.value)">'}
+function fldTxt(label,path,val){return '<label>'+label+'</label><textarea rows="3" oninput="admSet(\''+path+'\',this.value)">'+esc(val)+'</textarea>'}
+function fldSel(label,path,val,opts){return '<label>'+label+'</label><select onchange="admSet(\''+path+'\',this.value)">'+opts.map(o=>{const v=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(v===val?' selected':'')+'>'+esc(t)+'</option>'}).join("")+'</select>'}
+function secao(titulo,icone,corpo,aberto){return '<details class="tema adm"'+(aberto?' open':'')+'><summary>'+chipic(icone,true)+titulo+'</summary><div class="corpo">'+corpo+'</div></details>'}
+const btnAdd=(path,tipo,txt)=>'<div class="row"><button class="btn sec" onclick="admAdd(\''+path+'\',\''+tipo+'\')">+ '+txt+'</button></div>';
+const btnDel=(path,i,txt)=>'<div class="row"><button class="mini" onclick="admDel(\''+path+'\','+i+')">'+txt+'</button></div>';
+
+/* ----- seções do painel ----- */
+function secGeral(){const c=D.config;return secao("Informações gerais","regras",
+  fld("Nome do condomínio","config.nome",c.nome)+
+  fld("WhatsApp do síndico (com DDD, só números)","config.whatsappSindico",c.whatsappSindico,{type:"tel",ph:"71999999999"})+
+  fld("Nome do grupo de reservas","config.nomeGrupoReservas",c.nomeGrupoReservas)+
+  fld("Link de convite do grupo de reservas (opcional)","config.linkGrupoReservas",c.linkGrupoReservas,{ph:"https://chat.whatsapp.com/..."}),true)}
+function secContatos(){return secao("Contatos úteis","contatos",
+  D.contatos.map((c,i)=>'<div class="subcard">'+
+   fld("Nome","contatos."+i+".nome",c.nome)+
+   fld("Função","contatos."+i+".funcao",c.funcao,{ph:"Ex.: Piscineiro"})+
+   fld("Telefone com DDD","contatos."+i+".tel",c.tel,{type:"tel",ph:"(71) 99999-9999"})+
+   fld("Observação (opcional)","contatos."+i+".obs",c.obs)+
+   btnDel("contatos",i,"Remover este contato")+'</div>').join("")+
+  btnAdd("contatos","contatos","Adicionar contato"))}
+function secHorarios(){return secao("Horários importantes","agora",
+  D.horarios.map((h,i)=>'<div class="subcard">'+
+   fldSel("Ícone","horarios."+i+".0",h[0],ICON_OPTS)+
+   fld("Título","horarios."+i+".1",h[1])+
+   fldTxt("Texto","horarios."+i+".2",h[2])+
+   btnDel("horarios",i,"Remover este horário")+'</div>').join("")+
+  btnAdd("horarios","horarios","Adicionar horário"))}
+function secRegras(){
+  return '<h3 class="sec">Regras por assunto</h3>'+D.regras.map((g,gi)=>{
+    const itens=g.itens.map((it,ii)=>{const b="regras."+gi+".itens."+ii;return '<div class="subcard">'+
+      fld("Título da regra",b+".t",it.t)+
+      fldTxt("Texto da regra",b+".x",it.x)+
+      fld("Fonte (ex.: Cartilha, p. 2, item 4)",b+".f",it.f)+
+      fld("Palavras para a busca (separadas por espaço)",b+".p",it.p,{ph:"cachorro pet animal coleira"})+
+      btnDel("regras."+gi+".itens",ii,"Remover esta regra")+'</div>'}).join("");
+    return secao(esc(g.tema||"Novo assunto"),g.icone,
+      fld("Nome do assunto","regras."+gi+".tema",g.tema)+
+      fldSel("Ícone","regras."+gi+".icone",g.icone,ICON_OPTS)+
+      itens+btnAdd("regras."+gi+".itens","itens","Adicionar regra neste assunto")+btnDel("regras",gi,"Remover o assunto inteiro"));
+  }).join("")+btnAdd("regras","regras","Adicionar assunto");
+}
+function secDocs(){return secao("Documentos (cartilha, regulamento…)","docs",
+  D.docs.map((d,i)=>'<div class="subcard">'+
+   fld("Nome do documento","docs."+i+".titulo",d.titulo)+
+   fld("Descrição curta","docs."+i+".desc",d.desc)+
+   '<label>Anexar arquivo (PDF, até 20 MB)</label><input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="admUpload('+i+',this)">'+
+   '<div class="muted" id="up_'+i+'" style="margin-top:6px">'+(d.link?"Arquivo atual: "+esc(d.link):"Nenhum arquivo anexado ainda.")+'</div>'+
+   fld("Endereço do documento (preenche sozinho ao anexar; ou cole um link do Drive)","docs."+i+".link",d.link,{ph:"https://..."})+
+   btnDel("docs",i,"Remover este documento")+'</div>').join("")+
+  btnAdd("docs","docs","Adicionar documento"))}
+function secReservas(){return secao("Reservas registradas ("+D.reservas.length+")","agenda",
+  '<p class="muted" style="margin:0 0 4px">Quando um morador avisar a reserva no grupo, registre aqui para a reserva aparecer na agenda de todos.</p>'+
+  (D.reservas.length?D.reservas.map((r,i)=>'<div class="subcard">'+
+   fldSel("Espaço","reservas."+i+".espaco",r.espaco,ESPACOS)+
+   fld("Dia","reservas."+i+".data",r.data,{type:"date"})+
+   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div>'+fld("Início","reservas."+i+".inicio",r.inicio,{type:"time"})+'</div><div>'+fld("Término","reservas."+i+".fim",r.fim,{type:"time"})+'</div></div>'+
+   fld("Quem reservou","reservas."+i+".quem",r.quem,{ph:"Maria – Casa 12"})+
+   fld("Observação (opcional)","reservas."+i+".obs",r.obs)+
+   btnDel("reservas",i,"Remover esta reserva")+'</div>').join(""):'<p class="muted">Nenhuma reserva cadastrada.</p>')+
+  btnAdd("reservas","reservas","Adicionar reserva"))}
+
+/* ----- salvar e anexar ----- */
+async function salvarTudo(){
+  if(adm.ocupado)return;
+  const inv=D.reservas.find(r=>!r.data||!r.inicio||!r.fim);
+  if(inv){admSt("Há uma reserva sem dia ou horário. Complete ou remova antes de salvar.");return}
+  adm.ocupado=true;admSt("Salvando…");
+  const n=new Date();D.config.atualizadoEm=MESES[n.getMonth()].toLowerCase()+" de "+n.getFullYear();
+  try{
+    await ghPut("data.json",b64txt(JSON.stringify(D,null,2)),"Atualização pelo painel do síndico");
+    adm.sujo=false;admSt("Salvo! Aparece para todos os moradores em 1 a 2 minutos.");
+  }catch(e){admSt(erroGh(e))}
+  adm.ocupado=false;
+}
+async function admUpload(i,inp){
+  const f=inp.files[0];if(!f)return;
+  const st=$("up_"+i);
+  if(f.size>20*1024*1024){st.textContent="Arquivo grande demais (máximo 20 MB).";return}
+  st.textContent="Enviando "+f.name+"…";
+  try{
+    const dataUrl=await new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=er;r.readAsDataURL(f)});
+    const nome=f.name.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"")||"documento";
+    const caminho="docs/"+Date.now().toString(36)+"-"+nome;
+    await ghPut(caminho,String(dataUrl).split(",")[1],"Novo documento: "+nome);
+    D.docs[i].link=caminho;adm.sujo=true;
+    await salvarTudo();
+    admRender();
+  }catch(e){st.textContent=erroGh(e)}
+}
+
+/* ----- telas do painel ----- */
+function vAdminLogin(){
+  if(acesso===undefined){carregarAcesso();return '<div class="hero"><p>Carregando…</p></div>'}
+  if(acesso&&acesso.data){
+    return '<div class="card"><div class="cardhead">'+chipic("user",true)+'<h3>Área do síndico</h3></div>'+
+    '<label>Senha</label><input id="adm_pw" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')entrarAdmin()">'+
+    '<div id="adm_msg"></div><div class="row"><button class="btn" onclick="entrarAdmin()">Entrar e editar</button></div></div>'+
+    '<div style="text-align:center"><a class="admlink" href="javascript:reconfigurar()">Esqueci a senha / trocar a chave do GitHub</a></div>';
+  }
+  return '<div class="card"><div class="cardhead">'+chipic("user",true)+'<h3>Primeira configuração</h3></div>'+
+  '<p class="muted" style="margin:0">Isto é feito <b>uma vez só</b>. Você cola a chave do GitHub e escolhe uma senha. Depois disso, qualquer pessoa que souber a senha entra e edita, em qualquer celular.</p>'+
+  '<label>Chave do GitHub</label><input id="adm_tok" type="password" autocomplete="off" placeholder="github_pat_...">'+
+  '<label>Escolha a senha (mínimo 6 caracteres)</label><input id="adm_pw" type="password" autocomplete="new-password">'+
+  '<label>Repita a senha</label><input id="adm_pw2" type="password" autocomplete="new-password" onkeydown="if(event.key===\'Enter\')configurarAdmin()">'+
+  '<div id="adm_msg"></div><div class="row"><button class="btn" onclick="configurarAdmin()">Salvar senha e entrar</button></div></div>'+
+  '<div class="card"><h3>Como criar a chave do GitHub</h3><ol class="passos">'+
+  '<li>Entre no <b>GitHub</b> com a conta dona do portal.</li>'+
+  '<li>Toque na sua foto → <b>Settings</b> → no fim do menu, <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>'+
+  '<li>Dê um nome (ex.: Portal síndico) e escolha a validade mais longa possível.</li>'+
+  '<li>Em <b>Repository access</b>, marque <b>Only select repositories</b> e escolha só o repositório do portal.</li>'+
+  '<li>Em <b>Permissions → Repository permissions</b>, ache <b>Contents</b> e escolha <b>Read and write</b>.</li>'+
+  '<li>Toque em <b>Generate token</b>, copie o código que começa com <b>github_pat_</b> e cole acima.</li></ol></div>';
+}
+function vAdmin(){
+  if(!tok)return vAdminLogin();
+  return aviso("info","Altere os campos e toque em <b>Salvar alterações</b>. As mudanças aparecem para todos os moradores em cerca de 1 a 2 minutos.").replace('class="aviso info"','class="aviso info" style="margin:0 0 14px"')+
+   secGeral()+secContatos()+secHorarios()+secRegras()+secDocs()+secReservas()+
+   secao("Trocar a senha","user",'<label>Nova senha (mínimo 6 caracteres)</label><input id="adm_np1" type="password" autocomplete="new-password"><label>Repita a nova senha</label><input id="adm_np2" type="password" autocomplete="new-password"><div id="adm_npmsg"></div><div class="row"><button class="btn sec" onclick="trocarSenha()">Trocar senha</button></div>')+
+   '<div class="row"><button class="btn sec" onclick="sairAdmin()">Sair da área do síndico</button></div>'+
+   '<div class="admbar"><div class="st" id="adm_st">'+esc(adm.msg||"Altere o que precisar e salve.")+'</div><button class="btn" onclick="salvarTudo()">'+ic("ok",18)+'Salvar alterações</button></div>';
+}
+
+/* ---------- Início do portal ---------- */
+async function carregarDados(){
+  try{
+    const r=await fetch("data.json?v="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw 0;
+    const j=await r.json();
+    D.config=Object.assign({},DEF_CONFIG,j.config||{});
+    ["reservas","contatos","horarios","regras","sugestoes","docs"].forEach(k=>{if(Array.isArray(j[k]))D[k]=j[k]});
+    aplicar();
+  }catch(e){}
+}
+$("app").innerHTML='<div class="hero" style="padding-top:70px"><p>Carregando…</p></div>';
+let tardio=false;
+const carga=carregarDados();
+Promise.race([carga,new Promise(r=>setTimeout(()=>{tardio=true;r()},2500))]).then(render);
+carga.then(()=>{if(tardio&&!adm.sujo)render()});
+</script>
+</body>
+</html>
