@@ -6,7 +6,88 @@
     "nomeGrupoReservas": "Reservas - Quiosque",
     "linkGrupoReservas": ""
   },
-  "reservas": [],
+  "reservas": [
+    {
+      "data": "2026-12-05",
+      "inicio": "00:00",
+      "fim": "23:59",
+      "espaco": "Quiosque maior",
+      "quem": "Mariana",
+      "obs": ""
+    },
+    {
+      "data": "2026-12-06",
+      "inicio": "00:00",
+      "fim": "23:59",
+      "espaco": "Quiosque maior",
+      "quem": "Pool Party",
+      "obs": ""
+    },
+    {
+      "data": "2026-12-06",
+      "inicio": "00:00",
+      "fim": "23:59",
+      "espaco": "Quiosque menor",
+      "quem": "Pool Party",
+      "obs": ""
+    },
+    {
+      "data": "2026-12-19",
+      "inicio": "00:00",
+      "fim": "23:59",
+      "espaco": "Salão de Festas",
+      "quem": "Casa 03 – Bruno",
+      "obs": ""
+    },
+    {
+      "data": "2026-12-19",
+      "inicio": "00:00",
+      "fim": "23:59",
+      "espaco": "Quiosque maior",
+      "quem": "Casa 03 – Bruno",
+      "obs": ""
+    },
+    {
+      "data": "2026-12-19",
+      "inicio": "00:00",
+      "fim": "23:59",
+      "espaco": "Quiosque menor",
+      "quem": "Casa 03 – Bruno",
+      "obs": ""
+    },
+    {
+      "data": "2026-12-24",
+      "inicio": "00:00",
+      "fim": "23:59",
+      "espaco": "Quiosque maior",
+      "quem": "Priscila",
+      "obs": ""
+    },
+    {
+      "data": "2026-12-25",
+      "inicio": "00:00",
+      "fim": "23:59",
+      "espaco": "Quiosque maior",
+      "quem": "Keite",
+      "obs": ""
+    },
+    {
+      "data": "2026-12-26",
+      "inicio": "00:00",
+      "fim": "23:59",
+      "espaco": "Quiosque maior",
+      "quem": "Mariana",
+      "obs": ""
+    },
+    {
+      "data": "2026-12-27",
+      "inicio": "00:00",
+      "fim": "23:59",
+      "espaco": "Quiosque maior",
+      "quem": "Gilca",
+      "obs": ""
+    }
+  ],
   "contatos": [
     {
       "nome": "Raimundo",

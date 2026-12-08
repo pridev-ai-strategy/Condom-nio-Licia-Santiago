@@ -332,8 +332,9 @@ function mudarMes(d){st.mes+=d;if(st.mes<0){st.mes=11;st.ano--}if(st.mes>11){st.
 function setMesAno(){st.mes=+$("selMes").value;st.ano=+$("selAno").value;st.dia=null;render()}
 function setFiltro(f){st.filtro=f;render()}
 function setDia(k){st.dia=(st.dia===k)?null:k;render();const e=$("listaRes");if(e&&st.dia)e.scrollIntoView({behavior:"smooth",block:"start"})}
+function diaTodo(r){return r.inicio==="00:00"&&r.fim==="23:59"}
 function itemRes(r){
-  return '<div class="res-item"><b>'+esc(r.espaco)+'</b>'+br(r.data)+' · '+esc(r.inicio)+' às '+esc(r.fim)+
+  return '<div class="res-item"><b>'+esc(r.espaco)+'</b>'+br(r.data)+' · '+(diaTodo(r)?'Dia inteiro':esc(r.inicio)+' às '+esc(r.fim))+
    (r.quem?'<br><span class="muted">'+esc(r.quem)+'</span>':'')+(r.obs?'<br><span class="muted">'+esc(r.obs)+'</span>':'')+
    (r.local?'<div class="muted" style="margin-top:4px">Salva neste celular. Lembre de compartilhar no grupo.</div><button class="chip" style="margin-top:8px" onclick="removerLocal('+r.id+')">Cancelar esta reserva</button>':'')+'</div>';
 }
@@ -343,7 +344,7 @@ function msgMes(ano,mes,nova){
   const l=todas().filter(r=>r.data.indexOf(pre)===0).sort((a,b)=>(a.data+a.inicio).localeCompare(b.data+b.inicio));
   let t="*Reservas de "+MESES[mes]+" de "+ano+"*\n\n";
   if(nova)t+="*Nova reserva:* "+nova.espaco+", dia "+br(nova.data)+", das "+nova.inicio+" às "+nova.fim+" ("+nova.quem+")"+(nova.obs?" – "+nova.obs:"")+"\n\n";
-  t+="*Agenda do mês:*\n"+(l.length?l.map(r=>"• "+br(r.data).slice(0,5)+" · "+r.inicio+"–"+r.fim+" · "+r.espaco+(r.quem?" · "+r.quem:"")).join("\n"):"Nenhuma reserva.");
+  t+="*Agenda do mês:*\n"+(l.length?l.map(r=>"• "+br(r.data).slice(0,5)+" · "+(diaTodo(r)?"Dia inteiro":r.inicio+"–"+r.fim)+" · "+r.espaco+(r.quem?" · "+r.quem:"")).join("\n"):"Nenhuma reserva.");
   return t;
 }
 function cardConfirmacao(){
@@ -402,7 +403,7 @@ function checaReserva(){
     if(d.fim<=d.ini)h=aviso("no","O horário de término precisa ser depois do início.");
     else if(d.esp!=="Outro"){
       const c=todas().filter(r=>r.espaco===d.esp&&r.data===d.data&&d.ini<r.fim&&r.inicio<d.fim);
-      h=c.length?aviso("av","Já existe reserva neste espaço, neste dia, entre "+esc(c[0].inicio)+" e "+esc(c[0].fim)+". Escolha outro horário."):aviso("ok","Horário livre na agenda.");
+      h=c.length?aviso("av",(diaTodo(c[0])?"Este espaço já está reservado o dia inteiro. Escolha outro dia.":"Já existe reserva neste espaço, neste dia, entre "+esc(c[0].inicio)+" e "+esc(c[0].fim)+". Escolha outro horário.")):aviso("ok","Horário livre na agenda.");
     }
   }
   $("rs_aviso").innerHTML=h;
@@ -413,7 +414,7 @@ function salvarReserva(){
   if(d.fim<=d.ini){alert("O horário de término precisa ser depois do início.");return}
   if(d.esp!=="Outro"){
     const c=todas().filter(r=>r.espaco===d.esp&&r.data===d.data&&d.ini<r.fim&&r.inicio<d.fim);
-    if(c.length){alert("Esse espaço já está reservado nesse dia entre "+c[0].inicio+" e "+c[0].fim+". Escolha outro horário.");return}
+    if(c.length){alert(diaTodo(c[0])?"Esse espaço já está reservado o dia inteiro. Escolha outro dia.":"Esse espaço já está reservado nesse dia entre "+c[0].inicio+" e "+c[0].fim+". Escolha outro horário.");return}
   }
   const nova={data:d.data,inicio:d.ini,fim:d.fim,espaco:d.esp,quem:d.quem,obs:d.obs,local:true,id:Date.now()};
   locais.push(nova);salvarLocais();
