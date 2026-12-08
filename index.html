@@ -219,6 +219,12 @@ const DEF_DOCS = [
   { titulo: "Regulamento Interno", desc: "Documento completo do condomínio.", link: "" }
 ];
 
+/* Senhas públicas (qualquer pessoa pode ver) */
+const DEF_SENHAS = [
+  { nome: "Wi-Fi do Salão de Festas", senha: "19193984", obs: "" },
+  { nome: "Porta Chaves", senha: "0800", obs: "" }
+];
+
 /* Dados em uso. O painel do síndico altera estes dados e salva tudo em data.json */
 const D = {
   config: Object.assign({}, DEF_CONFIG),
@@ -228,10 +234,11 @@ const D = {
   regras: DEF_REGRAS.slice(),
   sugestoes: DEF_SUGESTOES.slice(),
   docs: DEF_DOCS.slice(),
+  senhas: DEF_SENHAS.slice(),
   historico: []
 };
-let CONFIG=D.config,RESERVAS=D.reservas,CONTATOS=D.contatos,HORARIOS=D.horarios,REGRAS=D.regras,SUGESTOES=D.sugestoes,DOCS=D.docs;
-function aplicar(){CONFIG=D.config;RESERVAS=D.reservas;CONTATOS=D.contatos;HORARIOS=D.horarios;REGRAS=D.regras;SUGESTOES=D.sugestoes;DOCS=D.docs}
+let CONFIG=D.config,RESERVAS=D.reservas,CONTATOS=D.contatos,HORARIOS=D.horarios,REGRAS=D.regras,SUGESTOES=D.sugestoes,DOCS=D.docs,SENHAS=D.senhas;
+function aplicar(){CONFIG=D.config;RESERVAS=D.reservas;CONTATOS=D.contatos;HORARIOS=D.horarios;REGRAS=D.regras;SUGESTOES=D.sugestoes;DOCS=D.docs;SENHAS=D.senhas}
 
 
 /* =====================================================================
@@ -267,6 +274,7 @@ const IC={
  no:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>',
  predio:'<path d="M4 21V10l6-4 6 4v11"/><path d="M16 21V8l4-2v15M2 21h20M8 14h2M8 17h2"/>',
+ chave:'<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 9.3-9.3M17 6l3 3M14.5 8.5l2.5 2.5"/>',
  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  voltar:'<path d="m15 18-6-6 6-6"/>',
  prev:'<path d="m15 18-6-6 6-6"/>',
@@ -308,10 +316,10 @@ function waLink(text,num){return "https://wa.me/"+(num?numWa(num):"")+"?text="+e
 const aviso=(tipo,txt)=>'<div class="aviso '+tipo+'">'+ic(tipo==="info"?"info":tipo,20)+'<div>'+txt+'</div></div>';
 
 /* ---------- Navegação ---------- */
-const TITULOS={"":"Início",agenda:"Agenda e reservas",contatos:"Horários e contatos",regras:"Regras de convivência",buscar:"Buscar uma dúvida",agora:"Posso agora?",docs:"Documentos e administração",admin:"Área do síndico"};
+const TITULOS={"":"Início",agenda:"Agenda e reservas",contatos:"Horários e contatos",regras:"Regras de convivência",buscar:"Buscar uma dúvida",agora:"Posso agora?",docs:"Documentos e administração",senhas:"Senhas",admin:"Área do síndico"};
 function render(){
   const r=(location.hash||"#/").replace(/^#\/?/,"");
-  const view={"":vHome,agenda:vAgenda,contatos:vContatos,regras:vRegras,buscar:vBuscar,agora:vAgora,docs:vDocs,admin:vAdmin}[r]||vHome;
+  const view={"":vHome,agenda:vAgenda,contatos:vContatos,regras:vRegras,buscar:vBuscar,agora:vAgora,docs:vDocs,senhas:vSenhas,admin:vAdmin}[r]||vHome;
   const home=r===""||!TITULOS.hasOwnProperty(r);
   $("app").innerHTML=
    '<header class="top">'+(home?'<span class="logo">'+ic("predio",34)+'</span><span class="vdiv"></span>':'<a class="voltar" href="#/" aria-label="Voltar ao início">'+ic("voltar",22)+'</a>')+
@@ -337,6 +345,7 @@ function vHome(){
   tile("buscar","buscar","Buscar dúvida","Digite uma palavra")+
   tile("agora","agora","Posso agora?","Barulho, lixo, piscina")+
   tile("docs","docs","Documentos e síndico","Cartilha e contato")+
+  tile("senhas","chave","Senhas","Wi-Fi e porta chaves")+
   '</div>';
 }
 
@@ -498,6 +507,17 @@ function vContatos(){
    '<div class="row"><a class="btn" href="tel:+'+numWa(c.tel)+'">'+ic("contatos",18)+'Ligar</a><a class="btn zap" target="_blank" href="'+waLink("Olá, "+c.nome+"!",c.tel)+'">'+ic("chat",18)+'WhatsApp</a></div></div>').join("");
   const hor=HORARIOS.map(h=>'<div class="hrow">'+chipic(h[0],true)+'<div><b>'+esc(h[1])+'</b><span>'+esc(h[2])+'</span></div></div>').join("");
   return '<h3 class="sec" style="margin-top:0">Contatos úteis</h3>'+cont+'<h3 class="sec">Horários importantes</h3><div class="card" style="padding-top:4px;padding-bottom:4px">'+hor+'</div>';
+}
+
+/* ---------- Senhas ---------- */
+function copiarSenha(i,b){const t=String((SENHAS[i]||{}).senha||"");const ok=()=>{b.innerHTML=ic("ok",18)+"Copiada!";setTimeout(()=>{b.innerHTML=ic("docs",18)+"Copiar"},2000)};
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok).catch(()=>prompt("Copie a senha:",t))}
+function vSenhas(){
+  if(!SENHAS.length)return '<div class="card"><div class="muted">Nenhuma senha cadastrada ainda. Peça ao síndico.</div></div>';
+  return SENHAS.map((x,i)=>'<div class="card"><div class="cardhead">'+chipic("chave",true)+'<div><h3>'+esc(x.nome)+'</h3></div></div>'+
+   '<div style="font-size:26px;font-weight:700;letter-spacing:2px;margin:4px 0 6px;user-select:all">'+esc(x.senha)+'</div>'+
+   (x.obs?'<div class="muted">'+esc(x.obs)+'</div>':'')+
+   '<div class="row"><button class="btn sec" onclick="copiarSenha('+i+',this)">'+ic("docs",18)+'Copiar</button></div></div>').join("");
 }
 
 /* ---------- Regras ---------- */
@@ -676,7 +696,7 @@ function sairAdmin(){
 window.addEventListener("beforeunload",e=>{if(adm.sujo){e.preventDefault();e.returnValue=""}});
 
 /* ----- edição dos dados ----- */
-const ICONES={agenda:"Calendário",lixo:"Lixo",reciclar:"Reciclagem",som:"Silêncio / som",obra:"Obra / ferramenta",piscina:"Piscina",limpeza:"Limpeza",mudanca:"Mudança / caixa",taxa:"Taxa / cartão",seg:"Segurança",festa:"Festa",pet:"Animais",vizinho:"Vizinhança",regras:"Livro",docs:"Documento",contatos:"Telefone",user:"Pessoa"};
+const ICONES={agenda:"Calendário",lixo:"Lixo",reciclar:"Reciclagem",som:"Silêncio / som",obra:"Obra / ferramenta",piscina:"Piscina",limpeza:"Limpeza",mudanca:"Mudança / caixa",taxa:"Taxa / cartão",seg:"Segurança",festa:"Festa",pet:"Animais",vizinho:"Vizinhança",regras:"Livro",docs:"Documento",contatos:"Telefone",user:"Pessoa",chave:"Chave"};
 const ICON_OPTS=Object.keys(ICONES).map(k=>[k,ICONES[k]]);
 const NOVO={
   contatos:()=>({nome:"",funcao:"",tel:"",obs:""}),
@@ -684,6 +704,7 @@ const NOVO={
   regras:()=>({tema:"Novo assunto",icone:"regras",itens:[]}),
   itens:()=>({t:"",x:"",f:"",p:""}),
   docs:()=>({titulo:"",desc:"",link:""}),
+  senhas:()=>({nome:"",senha:"",obs:""}),
   reservas:()=>({data:"",inicio:"",fim:"",espaco:ESPACOS[0],quem:"",obs:""})
 };
 function admArr(path){let o=D;path.split(".").forEach(k=>{o=o[k]});return o}
@@ -741,6 +762,14 @@ function secRegras(){
       itens+btnAdd("regras."+gi+".itens","itens","Adicionar regra neste assunto")+btnDel("regras",gi,"Remover o assunto inteiro"));
   }).join("")+btnAdd("regras","regras","Adicionar assunto");
 }
+function secSenhas(){return secao("Senhas (Wi-Fi, porta chaves…)","chave",
+  '<p class="muted" style="margin:0 0 8px">Atenção: estas senhas aparecem para qualquer pessoa que abrir o site.</p>'+
+  D.senhas.map((x,i)=>'<div class="subcard">'+
+   fld("Para que serve","senhas."+i+".nome",x.nome,{ph:"Ex.: Wi-Fi do Salão de Festas"})+
+   fld("Senha","senhas."+i+".senha",x.senha)+
+   fld("Observação (opcional)","senhas."+i+".obs",x.obs)+
+   btnDel("senhas",i,"Remover esta senha")+'</div>').join("")+
+  btnAdd("senhas","senhas","Adicionar senha"))}
 function secDocs(){return secao("Documentos (cartilha, regulamento…)","docs",
   D.docs.map((d,i)=>'<div class="subcard">'+
    fld("Nome do documento","docs."+i+".titulo",d.titulo)+
@@ -838,7 +867,7 @@ function vAdminLogin(){
 function vAdmin(){
   if(!tok)return vAdminLogin();
   return aviso("info","Altere os campos e toque em <b>Salvar alterações</b>. As mudanças aparecem para todos os moradores em cerca de 1 a 2 minutos.").replace('class="aviso info"','class="aviso info" style="margin:0 0 14px"')+
-   secGeral()+secContatos()+secHorarios()+secRegras()+secDocs()+(online?secao("Reservas","agenda",'<p class="muted" style="margin:0">As reservas agora ficam na agenda online. Qualquer morador (e você) reserva e cancela direto na tela <a href="#/agenda">Agenda e reservas</a>, e os cancelamentos ficam no histórico.</p>'):secReservas()+secHistorico())+
+   secGeral()+secContatos()+secHorarios()+secRegras()+secDocs()+secSenhas()+(online?secao("Reservas","agenda",'<p class="muted" style="margin:0">As reservas agora ficam na agenda online. Qualquer morador (e você) reserva e cancela direto na tela <a href="#/agenda">Agenda e reservas</a>, e os cancelamentos ficam no histórico.</p>'):secReservas()+secHistorico())+
    secao("Trocar a senha","user",'<label>Nova senha (mínimo 6 caracteres)</label><input id="adm_np1" type="password" autocomplete="new-password"><label>Repita a nova senha</label><input id="adm_np2" type="password" autocomplete="new-password"><div id="adm_npmsg"></div><div class="row"><button class="btn sec" onclick="trocarSenha()">Trocar senha</button></div>')+
    '<div class="row"><button class="btn sec" onclick="sairAdmin()">Sair da área do síndico</button></div>'+
    '<div class="admbar"><div class="st" id="adm_st">'+esc(adm.msg||"Altere o que precisar e salve.")+'</div><button class="btn" onclick="salvarTudo()">'+ic("ok",18)+'Salvar alterações</button></div>';
@@ -895,7 +924,7 @@ async function carregarDados(){
     if(!r.ok)throw 0;
     const j=await r.json();
     D.config=Object.assign({},DEF_CONFIG,j.config||{});
-    ["reservas","contatos","horarios","regras","sugestoes","docs","historico"].forEach(k=>{if(Array.isArray(j[k]))D[k]=j[k]});
+    ["reservas","contatos","horarios","regras","sugestoes","docs","senhas","historico"].forEach(k=>{if(Array.isArray(j[k]))D[k]=j[k]});
     D_ARQ.reservas=D.reservas;D_ARQ.historico=D.historico;
     aplicar();
   }catch(e){}
